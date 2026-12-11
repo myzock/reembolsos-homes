@@ -24,8 +24,11 @@ export async function POST(request) {
   if (b.action === 'setup') {
     const name = String(b.name || '');
     if (!(await admins()).includes(name)) return json({ error: 'nombre' }, 403);
-    const expected = process.env.CLAVE_SUPERVISORAS || '';
-    if (!expected || !safeEq(b.clave || '', expected)) return json({ error: 'clave' }, 401);
+    // Primera vez: sin clave. Para reemplazar un PIN que ya existe hace falta la clave del sector.
+    if (pins[name] && pins[name].hash) {
+      const expected = process.env.CLAVE_SUPERVISORAS || '';
+      if (!expected || !safeEq(b.clave || '', expected)) return json({ error: 'clave' }, 401);
+    }
     if (Object.entries(pins).some(([n, r]) => n !== '_meta' && n !== name && r.hash && checkPin(pin, r.hash))) return json({ error: 'pin_repetido' }, 409);
     pins[name] = { hash: hashPin(pin) };
     await writePins(pins);

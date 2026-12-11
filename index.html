@@ -472,13 +472,15 @@ async function showSetup(err){
   const o = loginBox();
   let names = [];
   try { names = (await (await fetch('/api/auth', {cache:'no-store'})).json()).names || []; } catch (e) {}
-  o.innerHTML = LCARD + '<form id="lgf"><p style="margin-top:0">Creá tu PIN de 4 números. Para hacerlo necesitás la clave del sector.</p>' +
-    '<label style="display:block;font-weight:700">Quién sos<select id="lgn" required ' + LIN + '>' + names.map(n => '<option value="' + esc(n.name) + '">' + esc(n.name) + (n.hasPin ? ' (ya tiene PIN, se reemplaza)' : '') + '</option>').join('') + '</select></label>' +
-    '<label style="display:block;font-weight:700;margin-top:10px">Clave del sector<input id="lgc" type="password" required autocomplete="off" ' + LIN + '></label>' +
+  o.innerHTML = LCARD + '<form id="lgf"><p style="margin-top:0">Creá tu PIN de 4 números.</p>' +
+    '<label style="display:block;font-weight:700">Quién sos<select id="lgn" required ' + LIN + '>' + names.map(n => '<option value="' + esc(n.name) + '" data-pin="' + (n.hasPin ? 1 : 0) + '">' + esc(n.name) + (n.hasPin ? ' (ya tiene PIN, se reemplaza)' : '') + '</option>').join('') + '</select></label>' +
+    '<label id="lgcl" style="display:block;font-weight:700;margin-top:10px">Clave del sector <span style="font-weight:500">(solo para cambiar un PIN que ya existe)</span><input id="lgc" type="password" autocomplete="off" ' + LIN + '></label>' +
     '<label style="display:block;font-weight:700;margin-top:10px">PIN nuevo<input id="lgp" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password" ' + LIN + '></label>' +
     '<label style="display:block;font-weight:700;margin-top:10px">Repetí el PIN<input id="lgq" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password" ' + LIN + '></label>' +
     '<p id="lge" style="color:#8a1200;font-weight:600;min-height:1.5em;margin:8px 0"></p><button class="pri" style="width:100%">Crear PIN y entrar</button></form><p style="margin:12px 0 0;text-align:center"><button id="lgb" style="background:none;border:0;text-decoration:underline;color:#16171b">Volver</button></p></div>';
   o.querySelector('#lge').textContent = err || (names.length ? '' : 'No se pudo cargar la lista de supervisoras.');
+  const sel = o.querySelector('#lgn'), syncC = () => { const has = sel.selectedOptions[0] && sel.selectedOptions[0].dataset.pin === '1'; o.querySelector('#lgcl').style.display = has ? 'block' : 'none'; o.querySelector('#lgc').required = has; };
+  sel.addEventListener('change', syncC); syncC();
   o.querySelector('#lgb').addEventListener('click', e => { e.stopPropagation(); showLogin(); });
   o.querySelector('#lgf').addEventListener('submit', async e => { e.preventDefault(); e.stopPropagation();
     const p = o.querySelector('#lgp').value, q = o.querySelector('#lgq').value;
