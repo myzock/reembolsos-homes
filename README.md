@@ -17,5 +17,5 @@ Webapp para que las supervisoras armen la planilla semanal de home office y feri
 - Se puede instalar como app (PWA) en iOS, Android y Chrome de escritorio: `manifest.webmanifest`, `sw.js` e `icons/`.
 - Si se abre el archivo suelto (sin la API), guarda los datos en el navegador.
 
-## Pendiente
-- Leer los feriados de datos.gob.ar desde el servidor.
+- `api/feriados.js`: feriados nacionales desde datos.gob.ar (con respaldo en ArgentinaDatos). La app los suma sola una vez por año.
+- Guardado automático. Si dos supervisoras editan a la vez, el servidor rechaza el guardado que llegue con datos viejos y la app carga la versión más nueva.

@@ -122,7 +122,7 @@ const HEAD = document.head.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, '');
 const STANDALONE = !(window.claude && window.claude.use);
 let S = JSON.parse(document.getElementById('data').textContent);
 const SEED_WEEKS = JSON.parse(document.getElementById('data').textContent).weeks;
-let SERVER = false, token = '';
+let SERVER = false, token = '', rev = '', saving = false, saveT = null, seq = 0;
 const norm = () => { S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || []; S.people.forEach(p => { if (p.mode === 'fixed') { p.mode = 'rot'; if (p.homes == null) p.homes = Math.max(1, (p.fixed || []).length); } }); };
 const homesOf = p => p.homes == null ? S.settings.perWeek : p.homes;
 S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || [];
@@ -152,7 +152,12 @@ const meetOf = k => { const m = pd(k); return [0,1,2,3,4].map(i => S.meetings.so
 const holOf = k => { const m = pd(k); return [0,1,2,3,4].map(i => S.holidays.some(h => h.d === iso(addD(m,i)))); };
 const done = k => iso(addD(pd(k), 4)) < iso(new Date());
 const LBL = {P:'presencial', H:'HOME', L:'licencia', X:'-'};
-function mark(msg){ dirty = true; $('#saveAll').classList.remove('hide'); if (msg) { S.log.unshift({t:stamp(), who:ui.who || 'Supervisora', what:msg}); S.log.length = Math.min(S.log.length, 500); } }
+function setSt(st){ const b = $('#saveAll'); if (!b) return; clearTimeout(setSt.t); b.classList.remove('hide');
+  b.textContent = {saving:'Guardando…', saved:'Guardado', error:'No se guardó: reintentar'}[st] || ''; b.disabled = st !== 'error'; b.className = st === 'error' ? 'pri' : '';
+  b.style.cssText = st === 'error' ? '' : 'background:transparent;border-color:transparent;color:#16171b;opacity:1';
+  if (st === 'saved') setSt.t = setTimeout(() => b.classList.add('hide'), 2500); }
+function autosave(){ if (!SERVER && !STANDALONE) return; clearTimeout(saveT); setSt('saving'); saveT = setTimeout(() => persist(), 1200); }
+function mark(msg){ dirty = true; seq++; autosave(); if (!SERVER && !STANDALONE) $('#saveAll').classList.remove('hide'); if (msg) { S.log.unshift({t:stamp(), who:ui.who || 'Supervisora', what:msg}); S.log.length = Math.min(S.log.length, 500); } }
 
 function buildDoc(){
   Object.keys(S.weeks).forEach(k => { const w = S.weeks[k]; if (done(k) && !w.saved) { w.saved = true; w.savedAt = iso(addD(pd(k), 4)) + 'T23:59'; w.auto = true; } });
@@ -163,12 +168,19 @@ function buildDoc(){
 }
 async function persist(){
   sessionStorage.setItem('hf-ui', JSON.stringify(ui));
-  if (SERVER) { buildDoc();
-    try { const res = await fetch('/api/state', {method:'PUT', headers:{'content-type':'application/json', 'x-token':token}, body:JSON.stringify(S)});
-      if (res.status === 401) { toast('La sesión venció. Volvé a entrar.'); showLogin(); return false; }
-      if (!res.ok) throw new Error(res.status); dirty = false; $('#saveAll').classList.add('hide'); return true;
-    } catch (e) { toast('No se pudo guardar. Revisá la conexión y probá de nuevo.'); return false; } }
-  if (STANDALONE) { try { buildDoc(); localStorage.setItem('hf-data', JSON.stringify(S)); dirty = false; $('#saveAll').classList.add('hide'); return true; } catch (e) { toast('No se pudo guardar en este navegador.'); return false; } }
+  if (SERVER) {
+    if (saving) { autosave(); return false; }
+    clearTimeout(saveT); buildDoc(); saving = true; setSt('saving'); const mySeq = seq;
+    S.lastBy = ui.who; S.lastAt = stamp();
+    try { const res = await fetch('/api/state', {method:'PUT', headers:{'content-type':'application/json', 'x-token':token, 'x-base':rev}, body:JSON.stringify(S)});
+      if (res.status === 401) { saving = false; toast('La sesión venció. Volvé a entrar.'); showLogin(); return false; }
+      if (res.status === 409) { saving = false; await conflict(); return false; }
+      if (!res.ok) throw new Error(res.status);
+      rev = (await res.json()).rev || rev; saving = false;
+      if (seq === mySeq) { dirty = false; setSt('saved'); } else autosave();
+      return true;
+    } catch (e) { saving = false; setSt('error'); toast('No se pudo guardar. Revisá la conexión.'); return false; } }
+  if (STANDALONE) { try { buildDoc(); localStorage.setItem('hf-data', JSON.stringify(S)); dirty = false; setSt('saved'); return true; } catch (e) { setSt('error'); toast('No se pudo guardar en este navegador.'); return false; } }
   if (!artifact) { toast('No se pudo guardar: esta vista no tiene permiso de edición.'); return false; }
   try { await artifact.publish(buildDoc()); dirty = false; return true; }
   catch (e) { toast(e && e.code === 'conflict' ? 'Otra persona guardó al mismo tiempo. Se recarga su versión.' : 'Solo las supervisoras con permiso de edición pueden guardar.'); return false; }
@@ -334,14 +346,27 @@ function vEquipo(){
   return h;
 }
 
+async function syncHolidays(manual){
+  if (!SERVER) return manual && toast('La actualización automática funciona en la app publicada.');
+  const y = new Date().getFullYear(); S.holSync = S.holSync || {}; let added = 0, src = '';
+  for (const yr of [y, y + 1]) {
+    if (!manual && S.holSync[yr]) continue;
+    try { const r = await fetch('/api/feriados?anio=' + yr); if (!r.ok) continue; const d = await r.json(); src = d.source || src;
+      (d.items || []).forEach(it => { if (it.d && !S.holidays.some(h => h.d === it.d)) { S.holidays.push({d:it.d, n:String(it.n || 'Feriado'), auto:true}); added++; } });
+      if ((d.items || []).length) S.holSync[yr] = stamp().slice(0, 10);
+    } catch (e) {}
+  }
+  if (added) { mark('Agregó ' + added + ' feriados desde ' + src); render(); }
+  if (manual) toast(added ? 'Se agregaron ' + added + ' feriados (' + src + ').' : 'No había feriados nuevos para agregar.');
+}
 function vFer(){
   const sup = isSup(), hs = [...S.holidays].sort((a, b) => a.d < b.d ? -1 : 1);
   const ms = [...S.meetings].sort((a, b) => a.d < b.d ? -1 : 1);
   const meetH = '<h2 style="margin-top:28px">Reuniones generales</h2><p class="note" style="margin-bottom:12px">Ese día van todos presencial y el generador no pone homes, ni siquiera los fijos.</p>' +
     '<form id="addM" class="row" style="margin-bottom:12px"><input type="date" id="md" required aria-label="Fecha de la reunión"><input id="mn" placeholder="Detalle (opcional)" aria-label="Detalle"><button class="pri">Agregar reunión</button></form>' +
     (ms.length ? '<ul class="lst">' + ms.map(x => { const d = pd(x.d); return '<li><span style="width:9ch;font-weight:800">' + ddmm(d) + '/' + d.getFullYear() + '</span><span class="nm" style="font-weight:600">Reunión general ' + esc(x.n || '') + '</span><button data-mdel="' + esc(x.d) + '">Quitar</button></li>'; }).join('') + '</ul>' : '<p class="note">No hay reuniones cargadas.</p>');
-  return '<h2>Feriados</h2><p class="note" style="margin-bottom:12px">Cargados los feriados nacionales hasta fin de 2027. Los días puente todavía no se publicaron: agregalos acá cuando salgan.</p>' +
-    (sup ? '<form id="addH" class="row" style="margin-bottom:12px"><input type="date" id="hd" required aria-label="Fecha"><input id="hn" placeholder="Motivo" aria-label="Motivo"><button class="pri">Agregar feriado</button></form>' : '') +
+  return '<h2>Feriados</h2><p class="note" style="margin-bottom:12px">Se agregan solos desde datos.gob.ar una vez por año (este año y el próximo). Los que cargues a mano se mantienen.</p>' +
+    (sup ? '<p style="margin:0 0 12px"><button id="hsync">Buscar feriados nuevos</button></p><form id="addH" class="row" style="margin-bottom:12px"><input type="date" id="hd" required aria-label="Fecha"><input id="hn" placeholder="Motivo" aria-label="Motivo"><button class="pri">Agregar feriado</button></form>' : '') +
     '<ul class="lst">' + hs.map(h => { const d = pd(h.d); return '<li><span style="width:9ch;font-weight:800">' + ddmm(d) + '/' + d.getFullYear() + '</span><span class="nm" style="font-weight:600">' + esc(h.n || '') + ' <span class="note">' + ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()] + '</span></span>' + (sup ? '<button data-hdel="' + esc(h.d) + '">Quitar</button>' : '') + '</li>'; }).join('') + '</ul>' + meetH;
 }
 
@@ -362,6 +387,13 @@ function vLog(){
     S.log.map(x => '<li><span style="width:15ch;font-weight:700">' + esc(x.t.slice(8,10) + '/' + x.t.slice(5,7) + ' ' + x.t.slice(11)) + '</span><span style="width:12ch;font-weight:800">' + esc(x.who) + '</span><span class="nm" style="font-weight:500">' + esc(x.what) + '</span></li>').join('') + '</ul>';
 }
 
+function banner(){
+  const now = new Date(), dow = now.getDay(), cur = iso(monday(now)), next = iso(addD(monday(now), 7));
+  const k = (dow >= 4 || dow === 0 || dow === 6) ? next : (!S.weeks[cur] ? cur : next);
+  if (S.weeks[k] || (dow >= 1 && dow <= 3 && k === next)) return '';
+  if (ui.tab === 'semana' && ui.week === k) return '';
+  return '<div class="card" style="margin-bottom:16px;background:#fff6c2;border-color:#e6c200;color:#16171b;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><strong style="flex:1 1 240px">La semana del ' + wkLabel(k) + ' todavía no está armada.</strong><button class="pri" data-open="' + k + '">Ir a esa semana</button></div>';
+}
 function render(){
   sessionStorage.setItem('hf-ui', JSON.stringify(ui));
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
@@ -369,7 +401,7 @@ function render(){
   $('#who').disabled = SERVER; $('#who').closest('label').style.display = SERVER && ui.who !== 'Charly' ? 'none' : ''; let lo = $('#logout'); if (SERVER && !lo) { lo = document.createElement('button'); lo.id = 'logout'; lo.textContent = 'Salir'; $('#saveAll').before(lo); } if (lo) lo.classList.toggle('hide', !SERVER);
   $('#who').innerHTML = (adm.length ? adm : ['Supervisora']).map(n => '<option' + (n === ui.who ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
   document.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === ui.role));
-  $('#view').innerHTML = ({semana:vSemana, historial:vHist, resumen:vRes, pedidos:vPed, equipo:vEquipo, feriados:vFer, registro:vLog})[ui.tab]();
+  $('#view').innerHTML = banner() + ({semana:vSemana, historial:vHist, resumen:vRes, pedidos:vPed, equipo:vEquipo, feriados:vFer, registro:vLog})[ui.tab]();
   document.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === ui.view; b.style.background = on ? 'var(--ink)' : 'transparent'; b.style.color = on ? 'var(--bg)' : 'var(--ink)'; });
 }
 
@@ -431,6 +463,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'reset') { if (!(await ask('¿Borrar todas las semanas, pedidos, reuniones y el registro? Quedan el equipo, los feriados y las reglas.'))) return;
     S.weeks = JSON.parse(JSON.stringify(SEED_WEEKS)); S.reqs = []; S.meetings = []; S.log = []; mark('Borró los datos de prueba'); ui.week = iso(monday(new Date())); ui.tab = 'semana'; render();
     if (await persist()) toast('Listo, datos de prueba borrados.'); return; }
+  if (t.id === 'saveAll' && (SERVER || STANDALONE)) { persist(); return; }
   if (t.id === 'saveAll') { if (await persist()) toast('Cambios guardados.'); return; }
   if (t.id === 'prev' || t.id === 'next') { ui.week = iso(addD(pd(ui.week), t.id === 'prev' ? -7 : 7)); return render(); }
   if (t.id === 'today') { ui.week = iso(monday(new Date())); return render(); }
@@ -438,6 +471,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'genm') { const m0 = pd(ui.week), mo = iso(m0).slice(0,7), first = new Date(m0.getFullYear(), m0.getMonth(), 1); let k = iso(monday(first)), n = 0; while (k.slice(0,7) <= mo || iso(addD(pd(k), 4)).slice(0,7) === mo) { if (pd(k) > new Date(m0.getFullYear(), m0.getMonth() + 1, 0)) break; if (!S.weeks[k] && !done(k)) { S.weeks[k] = generate(k); n++; } k = iso(addD(pd(k), 7)); } if (n) mark('Generó ' + n + ' semanas de ' + mo.slice(5) + '/' + mo.slice(0,4)); render(); return toast(n ? 'Se generaron ' + n + ' semanas. Las que ya existían no se tocaron.' : 'Todas las semanas del mes ya estaban armadas.'); }
   if (t.id === 'keep') { const w = S.weeks[ui.week]; w.saved = true; const n = new Date(); w.savedAt = iso(n) + 'T' + String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); mark('Guardó en historial la semana ' + wkLabel(ui.week)); render(); if (await persist()) toast('Semana guardada en el historial.'); return; }
   if (t.id === 'copy') { const pk = iso(addD(pd(ui.week), -7)), pw = S.weeks[pk]; if (!pw) return toast('No hay planilla de la semana anterior.'); if (S.weeks[ui.week] && !(await ask('¿Reemplazar esta semana por una copia de la anterior?'))) return; const mt = meetOf(ui.week); S.weeks[ui.week] = {saved:false, hol:holOf(ui.week), meet:mt, rows: pw.rows.map(([n, s]) => [n, s.replace(/L/g, 'P').split('').map((v, d) => mt[d] && v === 'H' ? 'P' : v).join('')])}; mark('Copió la semana anterior en ' + wkLabel(ui.week)); render(); return toast('Copiada. Las licencias no se copian.'); }
+  if (t.id === 'hsync') return syncHolidays(true);
   if (t.id === 'png') return savePNG(ui.week);
   if (t.id === 'rxls') return sumXLS();
   if (t.id === 'xls') return saveXLS(ui.week);
@@ -527,11 +561,31 @@ async function loadServer(){
   if (!res || res.status === 404 || (res.ok && res.status !== 204 && !ct.includes('json'))) { SERVER = false; try { const ls = localStorage.getItem('hf-data'); if (ls) S = JSON.parse(ls); } catch (e) {} norm(); const o = $('#login'); if (o) o.style.display = 'none'; render(); return; }
   if (res.status === 401) { try { localStorage.removeItem('hf-token'); } catch (e) {} return showLogin(); }
   if (!res.ok) return showLogin('No se pudo conectar con el servidor (' + res.status + ').');
-  SERVER = true;
+  SERVER = true; rev = res.headers.get('x-rev') || '';
   if (res.status !== 204) { const d = await res.json(); if (d && d.people) S = d; }
   try { const p = JSON.parse(atob(token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); ui.who = p.n; } catch (e) {}
   norm(); const o = $('#login'); if (o) o.style.display = 'none'; render();
+  syncHolidays(false);
 }
+async function fetchLatest(){
+  const res = await fetch('/api/state', {headers:{'x-token':token}, cache:'no-store'});
+  if (!res.ok) throw new Error(res.status);
+  rev = res.headers.get('x-rev') || '';
+  if (res.status !== 204) { const d = await res.json(); if (d && d.people) S = d; }
+  norm(); dirty = false; render();
+}
+function info(t){ return new Promise(r => { $('#dlgT').textContent = t; $('#dlgNo').classList.add('hide'); $('#dlgOk').textContent = 'Entendido'; $('#dlg').classList.add('on'); $('#dlgOk').onclick = () => { $('#dlg').classList.remove('on'); $('#dlgNo').classList.remove('hide'); $('#dlgOk').textContent = 'Confirmar'; r(true); }; $('#dlgOk').focus(); }); }
+async function conflict(){
+  clearTimeout(saveT); setSt('');
+  try { await fetchLatest(); } catch (e) { setSt('error'); return; }
+  $('#saveAll').classList.add('hide');
+  await info((S.lastBy || 'Otra supervisora') + ' guardó cambios mientras editabas. Cargué su versión: tus últimos cambios no se guardaron, volvé a hacerlos.');
+}
+setInterval(async () => {
+  if (!SERVER || dirty || saving || document.hidden) return;
+  try { const r = await fetch('/api/state?rev=1', {headers:{'x-token':token}, cache:'no-store'}); if (!r.ok) return;
+    const d = await r.json(); if (d.rev && d.rev !== rev) { await fetchLatest(); toast('Se actualizó con cambios de ' + (S.lastBy || 'otra supervisora') + '.'); } } catch (e) {}
+}, 30000);
 function logout(){ try { localStorage.removeItem('hf-token'); } catch (e) {} token = ''; SERVER = false; showLogin(); }
 
 render();
