@@ -352,7 +352,7 @@ async function syncHolidays(manual){
   for (const yr of [y, y + 1]) {
     if (!manual && S.holSync[yr]) continue;
     try { const r = await fetch('/api/feriados?anio=' + yr); if (!r.ok) continue; const d = await r.json(); src = d.source || src;
-      (d.items || []).forEach(it => { if (it.d && !S.holidays.some(h => h.d === it.d)) { S.holidays.push({d:it.d, n:String(it.n || 'Feriado'), auto:true}); added++; } });
+      (d.items || []).forEach(it => { const near = it.tipo === 'trasladable' && S.holidays.some(h => Math.abs(pd(h.d) - pd(it.d)) <= 6 * 864e5); if (it.d && !near && !S.holidays.some(h => h.d === it.d)) { S.holidays.push({d:it.d, n:String(it.n || 'Feriado'), auto:true}); added++; } });
       if ((d.items || []).length) S.holSync[yr] = stamp().slice(0, 10);
     } catch (e) {}
   }

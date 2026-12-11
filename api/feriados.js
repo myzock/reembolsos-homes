@@ -42,7 +42,7 @@ function fromRecords(recs, year) {
     const nk = keys.find(k => /motivo|nombre|feriado|descrip|evento/.test(k) && k !== dk);
     const tk = keys.find(k => /tipo/.test(k));
     const tipo = tk ? String(r[tk]).toLowerCase() : '';
-    if (/no laborable|optativo/.test(tipo)) continue;
+    if (/no laborable|optativo|puente/.test(tipo)) continue;
     out.push({ d, n: nk ? r[nk] : '', tipo });
   }
   return out;
@@ -69,7 +69,7 @@ async function oficial(year) {
 async function respaldo(year) {
   const list = JSON.parse(await getText(`https://api.argentinadatos.com/v1/feriados/${year}`));
   const items = list.map(x => ({ d: toIso(x.fecha), n: x.nombre || '', tipo: String(x.tipo || '').toLowerCase() }))
-    .filter(x => x.d && !/no laborable|optativo/.test(x.tipo));
+    .filter(x => x.d && !/no laborable|optativo|puente/.test(x.tipo));
   return items.length ? { source: 'argentinadatos.com', items } : null;
 }
 
