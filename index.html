@@ -346,7 +346,7 @@ function render(){
   sessionStorage.setItem('hf-ui', JSON.stringify(ui));
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const adm = SERVER ? [ui.who] : S.people.filter(p => p.admin).map(p => p.name); if (!adm.includes(ui.who)) ui.who = adm[0] || 'Supervisora';
-  $('#who').disabled = SERVER; let lo = $('#logout'); if (SERVER && !lo) { lo = document.createElement('button'); lo.id = 'logout'; lo.textContent = 'Salir'; $('#saveAll').before(lo); } if (lo) lo.classList.toggle('hide', !SERVER);
+  $('#who').disabled = SERVER; $('#who').closest('label').style.display = SERVER && ui.who !== 'Charly' ? 'none' : ''; let lo = $('#logout'); if (SERVER && !lo) { lo = document.createElement('button'); lo.id = 'logout'; lo.textContent = 'Salir'; $('#saveAll').before(lo); } if (lo) lo.classList.toggle('hide', !SERVER);
   $('#who').innerHTML = (adm.length ? adm : ['Supervisora']).map(n => '<option' + (n === ui.who ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
   document.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === ui.role));
   $('#view').innerHTML = ({semana:vSemana, historial:vHist, resumen:vRes, pedidos:vPed, equipo:vEquipo, feriados:vFer, registro:vLog})[ui.tab]();
