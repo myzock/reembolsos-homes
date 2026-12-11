@@ -1,0 +1,16 @@
+{
+  "name": "Homes y feriados · Reembolsos",
+  "short_name": "Homes",
+  "description": "Planilla semanal de homes y feriados del sector Reembolsos",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffe94d",
+  "theme_color": "#ffe94d",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

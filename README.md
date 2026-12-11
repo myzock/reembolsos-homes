@@ -12,7 +12,9 @@ Webapp para que las supervisoras armen la planilla semanal de home office y feri
 ## Cómo funciona
 - `index.html`: toda la app, sin paso de build.
 - `api/state.js`: función de Vercel que lee y guarda los datos en Vercel Blob (privado). Guarda una copia por cada guardado y conserva las últimas 30 como respaldo.
-- Ingreso con una clave compartida por las supervisoras: variable de entorno `CLAVE_SUPERVISORAS` en Vercel. Para cambiarla, editá la variable y volvé a desplegar.
+- `api/auth.js`: ingreso con PIN de 4 números. Cada supervisora crea el suyo la primera vez usando la clave del sector (`CLAVE_SUPERVISORAS`); con la misma clave se puede volver a crear si se olvida. Después de 8 intentos fallidos se bloquea 15 minutos. Los PIN se guardan cifrados (scrypt) en `auth/pins.json` del Blob.
+- La sesión dura 30 días y se firma con `SESSION_SECRET`.
+- Se puede instalar como app (PWA) en iOS, Android y Chrome de escritorio: `manifest.webmanifest`, `sw.js` e `icons/`.
 - Si se abre el archivo suelto (sin la API), guarda los datos en el navegador.
 
 ## Pendiente

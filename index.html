@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Homes y feriados</title>
 <meta name="claude:search" content="Planilla semanal de home office y feriados de un equipo de trabajo. Las supervisoras arman los homes fijos o rotativos, marcan feriados y guardan cada semana en un historial. Se ve como la planilla de Excel del equipo, con HOME en azul, feriados en rosa y el conteo de presenciales, y se descarga como imagen o Excel.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffe94d">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Homes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style id="css">
 /* VOICE: herramienta de oficina, clara y directa, en español rioplatense.
@@ -73,7 +81,11 @@ td.ed{cursor:pointer}td.ed:hover{background:#eef0ff}
 #dlg .card{max-width:420px;background:var(--bg)}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:6px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:#555}.pl{font-size:12px}.pl td,.pl th{padding:4px 5px}}
+.pl tbody td:first-child,.pl thead tr:nth-child(2) th:first-child,.pl tfoot td:first-child{position:sticky;left:0;z-index:1;background:#fff}
+.pl thead tr:nth-child(2) th:first-child{background:#f2f2f2}.pl .ex td:first-child{background:var(--pink)}.pl tfoot td:first-child{background:var(--grn)}.cl .ex td:first-child{background:#f4f4f4}.cl tfoot td:first-child{background:#fff}
+@media(max-width:700px){nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{flex:none;padding:0 12px}h1{font-size:24px}header .row{width:100%}#me{width:100%!important}.bar>button{flex:1 1 auto}.lst li .nm{flex-basis:100%}}
+@media(max-width:600px){table.cl{min-width:0}.cl td,.cl th{padding:5px 3px;font-size:12px}.cl thead th{white-space:normal}.cl td:first-child,.cl th:first-child{width:auto;padding-left:6px}.cl tfoot td{white-space:normal}
+.stack thead{display:none}.stack tr{display:grid;padding-block:6px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:#555}.pl{font-size:12px}.pl td,.pl th{padding:4px 5px}}
 </style>
 </head>
 <body>
@@ -86,7 +98,7 @@ td.ed{cursor:pointer}td.ed:hover{background:#eef0ff}
 </div></header>
 <nav aria-label="Secciones"><button data-tab="semana">Semana</button><button data-tab="historial">Historial</button><button data-tab="resumen">Resumen mensual</button><button data-tab="pedidos">Pedidos</button><button data-tab="equipo">Equipo</button><button data-tab="feriados">Feriados y reuniones</button><button data-tab="registro">Registro</button></nav>
 <main class="band"><div class="wrap" id="view"></div></main>
-<p class="note band" style="padding-top:0">Prototipo de uso interno de las supervisoras. Al equipo se le comparte la imagen de cada semana por WhatsApp.</p>
+<p class="note band" style="padding-top:0">Uso interno de las supervisoras. Al equipo se le comparte la imagen de cada semana por WhatsApp.</p>
 </div>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgT" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button id="dlgNo">Cancelar</button><button id="dlgOk" class="pri">Confirmar</button></div></div></div>
 <div id="toast" role="status"></div>
@@ -98,7 +110,7 @@ const SHELL = document.getElementById('app').innerHTML;
 const HEAD = document.head.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, '');
 const STANDALONE = !(window.claude && window.claude.use);
 let S = JSON.parse(document.getElementById('data').textContent);
-let SERVER = false, clave = '';
+let SERVER = false, token = '';
 const norm = () => { S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || []; };
 S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || [];
 const DAYS = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES'];
@@ -138,8 +150,8 @@ function buildDoc(){
 async function persist(){
   sessionStorage.setItem('hf-ui', JSON.stringify(ui));
   if (SERVER) { buildDoc();
-    try { const res = await fetch('/api/state', {method:'PUT', headers:{'content-type':'application/json', 'x-clave':clave}, body:JSON.stringify(S)});
-      if (res.status === 401) { toast('La clave ya no es válida. Volvé a entrar.'); showLogin(); return false; }
+    try { const res = await fetch('/api/state', {method:'PUT', headers:{'content-type':'application/json', 'x-token':token}, body:JSON.stringify(S)});
+      if (res.status === 401) { toast('La sesión venció. Volvé a entrar.'); showLogin(); return false; }
       if (!res.ok) throw new Error(res.status); dirty = false; $('#saveAll').classList.add('hide'); return true;
     } catch (e) { toast('No se pudo guardar. Revisá la conexión y probá de nuevo.'); return false; } }
   if (STANDALONE) { try { buildDoc(); localStorage.setItem('hf-data', JSON.stringify(S)); dirty = false; $('#saveAll').classList.add('hide'); return true; } catch (e) { toast('No se pudo guardar en este navegador.'); return false; } }
@@ -332,11 +344,12 @@ function vLog(){
 function render(){
   sessionStorage.setItem('hf-ui', JSON.stringify(ui));
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const adm = S.people.filter(p => p.admin).map(p => p.name); if (!adm.includes(ui.who)) ui.who = adm[0] || 'Supervisora';
+  const adm = SERVER ? [ui.who] : S.people.filter(p => p.admin).map(p => p.name); if (!adm.includes(ui.who)) ui.who = adm[0] || 'Supervisora';
+  $('#who').disabled = SERVER; let lo = $('#logout'); if (SERVER && !lo) { lo = document.createElement('button'); lo.id = 'logout'; lo.textContent = 'Salir'; $('#saveAll').before(lo); } if (lo) lo.classList.toggle('hide', !SERVER);
   $('#who').innerHTML = (adm.length ? adm : ['Supervisora']).map(n => '<option' + (n === ui.who ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
-  document.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === ui.view; b.style.background = on ? 'var(--ink)' : 'transparent'; b.style.color = on ? 'var(--bg)' : 'var(--ink)'; });
   document.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === ui.role));
   $('#view').innerHTML = ({semana:vSemana, historial:vHist, resumen:vRes, pedidos:vPed, equipo:vEquipo, feriados:vFer, registro:vLog})[ui.tab]();
+  document.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === ui.view; b.style.background = on ? 'var(--ink)' : 'transparent'; b.style.color = on ? 'var(--bg)' : 'var(--ink)'; });
 }
 
 /* ---------- export ---------- */
@@ -377,7 +390,10 @@ async function saveXLS(k){
   dl('homes ' + wkLabel(k).replace(/\//g, '-').replace(/ /g, '') + '.xlsx', new Blob([out]));
 }
 async function dl(name, data){
-  if (STANDALONE) { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return toast('Listo: ' + name); }
+  if (STANDALONE) {
+    try { const f = new File([data instanceof Blob ? data : new Blob([data])], name, {type: name.endsWith('.png') ? 'image/png' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:name}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return toast('Listo: ' + name); }
   if (!downloads) { toast('Las descargas no están disponibles en esta vista.'); return; }
   try { await downloads.save({filename:name, data}); toast('Listo: ' + name); }
   catch (e) { if (e && e.code !== 'declined') toast('No se pudo descargar (' + (e.code || 'error') + ').'); }
@@ -390,6 +406,7 @@ document.addEventListener('click', async e => {
   if (ds.tab) { ui.tab = ds.tab; return render(); }
   if (ds.role) { ui.role = ds.role; return render(); }
   if (ds.view) { ui.view = ds.view; return render(); }
+  if (t.id === 'logout') { if (dirty && !(await ask('Hay cambios sin guardar. ¿Salir igual?'))) return; return logout(); }
   if (t.id === 'saveAll') { if (await persist()) toast('Cambios guardados.'); return; }
   if (t.id === 'prev' || t.id === 'next') { ui.week = iso(addD(pd(ui.week), t.id === 'prev' ? -7 : 7)); return render(); }
   if (t.id === 'today') { ui.week = iso(monday(new Date())); return render(); }
@@ -434,28 +451,65 @@ document.addEventListener('submit', e => {
 });
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-function showLogin(err){
+function loginBox(){
   let o = $('#login');
-  if (!o) { o = document.createElement('div'); o.id = 'login'; o.style.cssText = 'position:fixed;inset:0;background:var(--yel);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;color:#16171b';
-    o.innerHTML = '<form class="card" style="max-width:360px;width:100%;background:#fff;color:#16171b"><h1 style="font-size:28px">Homes y feriados<small>Sector Reembolsos</small></h1><p>Ingreso para supervisoras.</p><label style="display:block;font-weight:700">Clave<input id="lgc" type="password" autocomplete="current-password" required style="width:100%;margin-top:6px;background:#fff;color:#16171b"></label><p id="lge" style="color:#8a1200;font-weight:600;min-height:1.5em;margin:8px 0"></p><button class="pri" style="width:100%">Entrar</button></form>';
-    document.body.appendChild(o);
-    o.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); e.stopPropagation(); await tryLogin(o.querySelector('#lgc').value); }); }
-  o.style.display = 'flex'; o.querySelector('#lge').textContent = err || ''; o.querySelector('#lgc').focus();
+  if (!o) { o = document.createElement('div'); o.id = 'login'; o.style.cssText = 'position:fixed;inset:0;background:var(--yel);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;color:#16171b'; document.body.appendChild(o); }
+  o.style.display = 'flex'; return o;
 }
-async function tryLogin(c){
+const LCARD = '<div class="card" style="max-width:380px;width:100%;background:#fff;color:#16171b"><h1 style="font-size:28px">Homes y feriados<small>Sector Reembolsos</small></h1>';
+const LIN = 'style="width:100%;margin-top:6px;background:#fff;color:#16171b"';
+function showLogin(err){
+  const o = loginBox();
+  o.innerHTML = LCARD + '<form id="lgf"><label style="display:block;font-weight:700">Tu PIN<input id="lgp" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required ' + LIN + ' style="width:100%;margin-top:6px;background:#fff;color:#16171b;font-size:28px;letter-spacing:.5em;text-align:center"></label><p id="lge" style="color:#8a1200;font-weight:600;min-height:1.5em;margin:8px 0"></p><button class="pri" style="width:100%">Entrar</button></form><p style="margin:12px 0 0;text-align:center"><button id="lgs" style="background:none;border:0;text-decoration:underline;color:#16171b">Es mi primera vez u olvidé mi PIN</button></p></div>';
+  o.querySelector('#lge').textContent = err || '';
+  const inp = o.querySelector('#lgp'); inp.focus();
+  inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); if (inp.value.length === 4) o.querySelector('#lgf').requestSubmit(); });
+  o.querySelector('#lgf').addEventListener('submit', async e => { e.preventDefault(); e.stopPropagation(); await auth({action:'login', pin:inp.value}); });
+  o.querySelector('#lgs').addEventListener('click', e => { e.stopPropagation(); showSetup(); });
+}
+async function showSetup(err){
+  const o = loginBox();
+  let names = [];
+  try { names = (await (await fetch('/api/auth', {cache:'no-store'})).json()).names || []; } catch (e) {}
+  o.innerHTML = LCARD + '<form id="lgf"><p style="margin-top:0">Creá tu PIN de 4 números. Para hacerlo necesitás la clave del sector.</p>' +
+    '<label style="display:block;font-weight:700">Quién sos<select id="lgn" required ' + LIN + '>' + names.map(n => '<option value="' + esc(n.name) + '">' + esc(n.name) + (n.hasPin ? ' (ya tiene PIN, se reemplaza)' : '') + '</option>').join('') + '</select></label>' +
+    '<label style="display:block;font-weight:700;margin-top:10px">Clave del sector<input id="lgc" type="password" required autocomplete="off" ' + LIN + '></label>' +
+    '<label style="display:block;font-weight:700;margin-top:10px">PIN nuevo<input id="lgp" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password" ' + LIN + '></label>' +
+    '<label style="display:block;font-weight:700;margin-top:10px">Repetí el PIN<input id="lgq" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password" ' + LIN + '></label>' +
+    '<p id="lge" style="color:#8a1200;font-weight:600;min-height:1.5em;margin:8px 0"></p><button class="pri" style="width:100%">Crear PIN y entrar</button></form><p style="margin:12px 0 0;text-align:center"><button id="lgb" style="background:none;border:0;text-decoration:underline;color:#16171b">Volver</button></p></div>';
+  o.querySelector('#lge').textContent = err || (names.length ? '' : 'No se pudo cargar la lista de supervisoras.');
+  o.querySelector('#lgb').addEventListener('click', e => { e.stopPropagation(); showLogin(); });
+  o.querySelector('#lgf').addEventListener('submit', async e => { e.preventDefault(); e.stopPropagation();
+    const p = o.querySelector('#lgp').value, q = o.querySelector('#lgq').value;
+    if (!/^\d{4}$/.test(p)) return o.querySelector('#lge').textContent = 'El PIN tiene que ser de 4 números.';
+    if (p !== q) return o.querySelector('#lge').textContent = 'Los dos PIN no coinciden.';
+    await auth({action:'setup', name:o.querySelector('#lgn').value, clave:o.querySelector('#lgc').value, pin:p}); });
+}
+async function auth(body){
+  let res, d = {};
+  try { res = await fetch('/api/auth', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)}); d = await res.json(); } catch (e) { res = null; }
+  const ERR = {pin:'PIN incorrecto.', bloqueado:'Demasiados intentos. Probá de nuevo en 15 minutos.', clave:'La clave del sector no es correcta.', pin_repetido:'Ese PIN ya lo usa la otra supervisora. Elegí otro.', nombre:'Ese nombre no figura como supervisora.', pin_formato:'El PIN tiene que ser de 4 números.'};
+  if (!res || !res.ok) { const m = (d && ERR[d.error]) || 'No se pudo conectar. Probá de nuevo.'; return body.action === 'setup' ? showSetup(m) : showLogin(m); }
+  token = d.token; ui.who = d.name; try { localStorage.setItem('hf-token', token); } catch (e) {}
+  await loadServer();
+}
+async function loadServer(){
   let res;
-  try { res = await fetch('/api/state', {headers:{'x-clave':c}, cache:'no-store'}); } catch (e) { res = null; }
+  try { res = await fetch('/api/state', {headers:{'x-token':token}, cache:'no-store'}); } catch (e) { res = null; }
   const ct = res && res.headers.get('content-type') || '';
-  if (!res || res.status === 404 || (res.ok && !ct.includes('json') && res.status !== 204)) { SERVER = false; try { const ls = localStorage.getItem('hf-data'); if (ls) S = JSON.parse(ls); } catch (e) {} norm(); const o = $('#login'); if (o) o.style.display = 'none'; render(); return; }
-  if (res.status === 401) return showLogin(c ? 'Clave incorrecta.' : '');
+  if (!res || res.status === 404 || (res.ok && res.status !== 204 && !ct.includes('json'))) { SERVER = false; try { const ls = localStorage.getItem('hf-data'); if (ls) S = JSON.parse(ls); } catch (e) {} norm(); const o = $('#login'); if (o) o.style.display = 'none'; render(); return; }
+  if (res.status === 401) { try { localStorage.removeItem('hf-token'); } catch (e) {} return showLogin(); }
   if (!res.ok) return showLogin('No se pudo conectar con el servidor (' + res.status + ').');
-  SERVER = true; clave = c; try { localStorage.setItem('hf-clave', c); } catch (e) {}
+  SERVER = true;
   if (res.status !== 204) { const d = await res.json(); if (d && d.people) S = d; }
+  try { const p = JSON.parse(atob(token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); ui.who = p.n; } catch (e) {}
   norm(); const o = $('#login'); if (o) o.style.display = 'none'; render();
 }
+function logout(){ try { localStorage.removeItem('hf-token'); } catch (e) {} token = ''; SERVER = false; showLogin(); }
 
 render();
-if (STANDALONE) { let c = ''; try { c = localStorage.getItem('hf-clave') || ''; } catch (e) {} tryLogin(c); }
+if (STANDALONE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+if (STANDALONE) { try { token = localStorage.getItem('hf-token') || ''; } catch (e) {} if (token) loadServer(); else fetch('/api/auth', {cache:'no-store'}).then(r => r.ok && (r.headers.get('content-type') || '').includes('json') ? showLogin() : loadServer()).catch(() => loadServer()); }
 if (window.claude && claude.use) {
   claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
   claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
