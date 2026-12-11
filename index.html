@@ -98,7 +98,8 @@ const SHELL = document.getElementById('app').innerHTML;
 const HEAD = document.head.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, '');
 const STANDALONE = !(window.claude && window.claude.use);
 let S = JSON.parse(document.getElementById('data').textContent);
-if (STANDALONE) { try { const ls = localStorage.getItem('hf-data'); if (ls) S = JSON.parse(ls); } catch (e) {} }
+let SERVER = false, clave = '';
+const norm = () => { S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || []; };
 S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || [];
 const DAYS = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES'];
 const DSH = ['Lun','Mar','Mié','Jue','Vie'];
@@ -136,7 +137,12 @@ function buildDoc(){
 }
 async function persist(){
   sessionStorage.setItem('hf-ui', JSON.stringify(ui));
-  if (STANDALONE) { try { buildDoc(); localStorage.setItem('hf-data', JSON.stringify(S)); dirty = false; return true; } catch (e) { toast('No se pudo guardar en este navegador.'); return false; } }
+  if (SERVER) { buildDoc();
+    try { const res = await fetch('/api/state', {method:'PUT', headers:{'content-type':'application/json', 'x-clave':clave}, body:JSON.stringify(S)});
+      if (res.status === 401) { toast('La clave ya no es válida. Volvé a entrar.'); showLogin(); return false; }
+      if (!res.ok) throw new Error(res.status); dirty = false; $('#saveAll').classList.add('hide'); return true;
+    } catch (e) { toast('No se pudo guardar. Revisá la conexión y probá de nuevo.'); return false; } }
+  if (STANDALONE) { try { buildDoc(); localStorage.setItem('hf-data', JSON.stringify(S)); dirty = false; $('#saveAll').classList.add('hide'); return true; } catch (e) { toast('No se pudo guardar en este navegador.'); return false; } }
   if (!artifact) { toast('No se pudo guardar: esta vista no tiene permiso de edición.'); return false; }
   try { await artifact.publish(buildDoc()); dirty = false; return true; }
   catch (e) { toast(e && e.code === 'conflict' ? 'Otra persona guardó al mismo tiempo. Se recarga su versión.' : 'Solo las supervisoras con permiso de edición pueden guardar.'); return false; }
@@ -428,7 +434,28 @@ document.addEventListener('submit', e => {
 });
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
+function showLogin(err){
+  let o = $('#login');
+  if (!o) { o = document.createElement('div'); o.id = 'login'; o.style.cssText = 'position:fixed;inset:0;background:var(--yel);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;color:#16171b';
+    o.innerHTML = '<form class="card" style="max-width:360px;width:100%;background:#fff;color:#16171b"><h1 style="font-size:28px">Homes y feriados<small>Sector Reembolsos</small></h1><p>Ingreso para supervisoras.</p><label style="display:block;font-weight:700">Clave<input id="lgc" type="password" autocomplete="current-password" required style="width:100%;margin-top:6px;background:#fff;color:#16171b"></label><p id="lge" style="color:#8a1200;font-weight:600;min-height:1.5em;margin:8px 0"></p><button class="pri" style="width:100%">Entrar</button></form>';
+    document.body.appendChild(o);
+    o.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); e.stopPropagation(); await tryLogin(o.querySelector('#lgc').value); }); }
+  o.style.display = 'flex'; o.querySelector('#lge').textContent = err || ''; o.querySelector('#lgc').focus();
+}
+async function tryLogin(c){
+  let res;
+  try { res = await fetch('/api/state', {headers:{'x-clave':c}, cache:'no-store'}); } catch (e) { res = null; }
+  const ct = res && res.headers.get('content-type') || '';
+  if (!res || res.status === 404 || (res.ok && !ct.includes('json') && res.status !== 204)) { SERVER = false; try { const ls = localStorage.getItem('hf-data'); if (ls) S = JSON.parse(ls); } catch (e) {} norm(); const o = $('#login'); if (o) o.style.display = 'none'; render(); return; }
+  if (res.status === 401) return showLogin(c ? 'Clave incorrecta.' : '');
+  if (!res.ok) return showLogin('No se pudo conectar con el servidor (' + res.status + ').');
+  SERVER = true; clave = c; try { localStorage.setItem('hf-clave', c); } catch (e) {}
+  if (res.status !== 204) { const d = await res.json(); if (d && d.people) S = d; }
+  norm(); const o = $('#login'); if (o) o.style.display = 'none'; render();
+}
+
 render();
+if (STANDALONE) { let c = ''; try { c = localStorage.getItem('hf-clave') || ''; } catch (e) {} tryLogin(c); }
 if (window.claude && claude.use) {
   claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
   claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
