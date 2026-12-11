@@ -301,18 +301,17 @@ async function sumXLS(){
 
 function vEquipo(){
   const sup = isSup(), st = S.settings, dis = sup ? '' : ' disabled';
-  const admins = S.people.filter(p => p.admin).map(p => esc(p.name)).join(', ') || 'nadie';
+  const admins = S.people.filter(p => p.admin && p.name !== 'Charly').map(p => esc(p.name)).join(' y ') || 'nadie';
   let h = '<div class="grid" style="margin-bottom:18px"><div class="card"><h2>Reglas de rotación</h2><div class="days">Días con home posible:<br>' +
     DSH.map((d, i) => '<label><input type="checkbox" data-day="' + i + '"' + (st.days.includes(i) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</div>' +
     '<div class="row"><label>Homes por semana (valor por defecto) <select id="pw"' + dis + '>' + [1,2,3].map(n => '<option' + (st.perWeek === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
     '<div class="row" style="margin-top:8px"><label>Puestos en la oficina <input id="seats" type="number" min="0" style="width:90px" value="' + (st.seats || 0) + '"' + dis + '></label></div><p class="note" style="margin-top:0">Si se carga, el generador agrega los homes que hagan falta para que la gente presencial entre en la oficina, rotando quién se queda en casa.</p>' +
     '<div class="row" style="margin-top:8px"><label>Máximo de homes por día <input id="cap" type="number" min="0" style="width:90px" value="' + st.cap + '"' + dis + '></label></div><div class="row" style="margin-top:8px"><label>Mínimo de presenciales por día <input id="minp" type="number" min="0" style="width:90px" value="' + (st.minPres || 0) + '"' + dis + '></label></div><p class="note">0 = sin límite. El generador reparte los rotativos mirando el historial: a cada persona le toca el día de la semana que menos tuvo.</p></div>' +
-    '<div class="card"><h2>Supervisoras</h2><p style="margin:0">Administran la app: ' + admins + '.</p><p class="note">Marcá la casilla "Supervisora" en la lista para dar acceso con PIN. Pueden ser hasta tres.</p></div></div>';
+    '<div class="card"><h2>Supervisoras</h2><p style="margin:0">Administran la app: ' + admins + '.</p><p class="note">Son las que entran con PIN y arman las planillas.</p></div></div>';
   h += '<h2>Colaboradores (' + S.people.length + ')</h2><ul class="lst">' + S.people.map((p, i) => '<li><span class="nm">' + esc(p.name) + '</span>' +
     '<select data-mode="' + i + '" aria-label="Tipo de home de ' + esc(p.name) + '"' + dis + '>' + Object.entries(MODES).map(([k, v]) => '<option value="' + k + '"' + (p.mode === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
     (p.mode === 'rot' ? '<label>Homes por semana <select data-hw="' + i + '"' + dis + '>' + [0,1,2,3,4,5].map(n => '<option' + (homesOf(p) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><span class="days" title="Días fijos">Fijos: ' + DSH.map((d, j) => '<label><input type="checkbox" data-fx="' + i + '" data-d="' + j + '"' + ((p.fixed || []).includes(j) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</span>' : '') +
-    '<label class="days"><input type="checkbox" data-adm="' + i + '"' + (p.admin ? ' checked' : '') + dis + '>Supervisora</label>' +
-    (sup ? '<button data-up="' + i + '" aria-label="Subir">↑</button><button data-del="' + i + '" aria-label="Quitar">Quitar</button>' : '') + '</li>').join('') + '</ul>';
+        (sup ? '<button data-up="' + i + '" aria-label="Subir">↑</button><button data-del="' + i + '" aria-label="Quitar">Quitar</button>' : '') + '</li>').join('') + '</ul>';
   if (sup) h += '<form id="addP" class="row" style="margin-top:14px"><input id="np" placeholder="Nombre" aria-label="Nombre nuevo" required><button class="pri">Agregar persona</button></form>';
   if (sup && (!SERVER || ui.who === 'Charly')) h += '<div class="card" style="margin-top:28px;border-color:#ffb3a8"><h2>Empezar de cero</h2><p style="margin:0">Borra las semanas armadas, los pedidos, las reuniones y el registro de cambios. Quedan el equipo, los feriados, las reglas y los PIN. La planilla real del 07/12 se conserva.</p><p class="note">Solo lo ves vos. Usalo cuando Sophi y May terminen de probar.</p><p style="margin-bottom:0"><button id="reset" style="border-color:#8a1200;color:#8a1200">Borrar datos de prueba</button></p></div>';
   return h;
