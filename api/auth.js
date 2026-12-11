@@ -1,6 +1,6 @@
 import { json, safeEq, makeToken, hashPin, checkPin, latestStateText, readPins, writePins } from './_lib.js';
 
-const DEFAULT_ADMINS = ['Sophi', 'May'];
+const DEFAULT_ADMINS = ['Sophi', 'May', 'Charly'];
 const LOCK_AFTER = 8, LOCK_MS = 15 * 60 * 1000;
 
 async function admins() {
