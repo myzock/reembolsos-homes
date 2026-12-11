@@ -119,8 +119,9 @@ const DSH = ['Lun','Mar','Mié','Jue','Vie'];
 const MODES = {rot:'Con homes',full:'Home 100% (solo viene a reuniones)',office:'Siempre presencial',none:'No aplica (-)'};
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let ui = {tab:'semana', role:'sup', week:null, me:'', view:'clara'};
+let ui = {tab:'semana', role:'sup', week:null, me:''};
 try { Object.assign(ui, JSON.parse(sessionStorage.getItem('hf-ui') || '{}')); } catch (e) {}
+ui.view = 'clara';
 let dirty = false, artifact = null, downloads = null;
 
 const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
@@ -257,7 +258,6 @@ function vSemana(){
   const se = S.settings.seats || 0, overs = se ? cellsFor(w).cnt.map((c, d) => !w.hol[d] && c > se ? DSH[d] + ' (' + c + ')' : '').filter(Boolean) : [];
   if (overs.length) h += '<p><span class="tag warn">Hay más presenciales que puestos (' + se + ') el ' + overs.join(', ') + '</span></p>';
   if (lows.length) h += '<p><span class="tag warn">Atención: quedan menos de ' + mp + ' presenciales el ' + lows.join(', ') + '</span></p>';
-  h += '<div class="bar"><span style="font-weight:700">Vista</span><div class="seg" role="group" aria-label="Vista" style="border-color:var(--ink)"><button data-view="clara">Clara</button><button data-view="planilla">Planilla original</button></div></div>';
   h += sheet(k, w, sup);
   if (ui.view === 'clara') h += '<div class="legend"><span><i style="background:#dff2d3;border:1px solid #9ccf86"></i>Oficina</span><span><i style="background:#2b45e0"></i>Home</span><span><i style="background:#ffd9b3"></i>Licencia</span><span><i style="background:#ececec"></i>Feriado</span></div>';
   h += '<p class="note">Homes por día: ' + DSH.map((d, i) => d + ' ' + (w.hol[i] ? 'feriado' : homes[i])).join(' · ') + '.' + ((S.settings.seats || 0) ? ' Puestos en la oficina: ' + S.settings.seats + '.' : '') + (sup ? ' Tocá una celda para cambiarla: presencial, HOME, LICENCIA (vacaciones o licencia) o "-" (no aplica).' : '') + '</p>';
@@ -382,10 +382,10 @@ async function saveXLS(k){
   const {grid, foot} = exportGrid(k), X = window.XLSX;
   const b = {style:'thin', color:{rgb:'9A9A9A'}}, bd = {top:b, bottom:b, left:b, right:b};
   const st = (col, bg, left) => ({font:{bold:true, name:'Arial', sz:10, color:{rgb:col}}, alignment:{horizontal:left ? 'left' : 'center'}, border:bd, ...(bg ? {fill:{fgColor:{rgb:bg}}} : {})});
-  const COL = {n:'D4128A', h:'1F33D6', f:'D4128A', x:'D4128A', l:'C25E00', warn:'8A1200', '':'111111'};
-  const aoa = [[{v:wkLabel(k), s:st('D4128A','FFE94D')}, ...Array(5).fill({v:'', s:st('D4128A','FFE94D')})], ['NOMBRES', ...DAYS].map((t, i) => ({v:t, s:st('111111','F2F2F2', i === 0)}))];
-  grid.forEach(([n, cs, ex]) => aoa.push([{v:n, s:st('111111', ex ? 'E6B3CF' : null, true)}, ...cs.map(c => ({v:c.c === 'n' ? Number(c.t) : c.t, t:c.c === 'n' ? 'n' : 's', s:st(COL[c.c], ex ? 'E6B3CF' : null)}))]));
-  aoa.push([{v:'PRESENCIAL', s:st('111111','C6E2B5', true)}, ...foot.map(c => ({v:c.c === 'f' ? c.t : Number(c.t), t:c.c === 'f' ? 's' : 'n', s:st(COL[c.c],'C6E2B5')}))]);
+  const COL = {n:'245A12', h:'FFFFFF', f:'777777', x:'BBBBBB', l:'8A3D00', warn:'8A1200', '':'111111'}, BG = {n:'DFF2D3', h:'2B45E0', l:'FFD9B3', f:'ECECEC', warn:'FFB3A8'};
+  const aoa = [[{v:wkLabel(k), s:st('D4128A','FFE94D')}, ...Array(5).fill({v:'', s:st('D4128A','FFE94D')})], ['Nombre', ...[0,1,2,3,4].map(i => dayHead(k, i, true))].map((t, i) => ({v:t, s:st('111111','F2F2F2', i === 0)}))];
+  grid.forEach(([n, cs, ex]) => aoa.push([{v:n, s:st(ex ? '999999' : '111111', ex ? 'F4F4F4' : null, true)}, ...cs.map(c => ({v:clT(c, true), t:'s', s:st(COL[c.c], ex ? 'F4F4F4' : BG[c.c] || null)}))]));
+  aoa.push([{v:'Total', s:st('111111', null, true)}, ...foot.map(c => ({v:footT(c, true), t:'s', s:st(COL[c.c], BG[c.c] === undefined || c.c === 'f' ? (c.c === 'f' ? 'ECECEC' : null) : BG[c.c])}))]);
   if (meetTxt(k)) aoa.push([{v:meetTxt(k), s:{font:{bold:true, name:'Arial', sz:10, color:{rgb:'1F33D6'}}}}]);
   const ws = X.utils.aoa_to_sheet(aoa); ws['!merges'] = [{s:{r:0, c:0}, e:{r:0, c:5}}]; ws['!cols'] = [{wch:16}, ...Array(5).fill({wch:13})];
   const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Homes');
