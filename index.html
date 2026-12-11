@@ -110,6 +110,7 @@ const SHELL = document.getElementById('app').innerHTML;
 const HEAD = document.head.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, '');
 const STANDALONE = !(window.claude && window.claude.use);
 let S = JSON.parse(document.getElementById('data').textContent);
+const SEED_WEEKS = JSON.parse(document.getElementById('data').textContent).weeks;
 let SERVER = false, token = '';
 const norm = () => { S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || []; S.people.forEach(p => { if (p.mode === 'fixed') { p.mode = 'rot'; if (p.homes == null) p.homes = Math.max(1, (p.fixed || []).length); } }); };
 const homesOf = p => p.homes == null ? S.settings.perWeek : p.homes;
@@ -313,6 +314,7 @@ function vEquipo(){
     '<label class="days"><input type="checkbox" data-adm="' + i + '"' + (p.admin ? ' checked' : '') + dis + '>Supervisora</label>' +
     (sup ? '<button data-up="' + i + '" aria-label="Subir">↑</button><button data-del="' + i + '" aria-label="Quitar">Quitar</button>' : '') + '</li>').join('') + '</ul>';
   if (sup) h += '<form id="addP" class="row" style="margin-top:14px"><input id="np" placeholder="Nombre" aria-label="Nombre nuevo" required><button class="pri">Agregar persona</button></form>';
+  if (sup && (!SERVER || ui.who === 'Charly')) h += '<div class="card" style="margin-top:28px;border-color:#ffb3a8"><h2>Empezar de cero</h2><p style="margin:0">Borra las semanas armadas, los pedidos, las reuniones y el registro de cambios. Quedan el equipo, los feriados, las reglas y los PIN. La planilla real del 07/12 se conserva.</p><p class="note">Solo lo ves vos. Usalo cuando Sophi y May terminen de probar.</p><p style="margin-bottom:0"><button id="reset" style="border-color:#8a1200;color:#8a1200">Borrar datos de prueba</button></p></div>';
   return h;
 }
 
@@ -410,6 +412,9 @@ document.addEventListener('click', async e => {
   if (ds.role) { ui.role = ds.role; return render(); }
   if (ds.view) { ui.view = ds.view; return render(); }
   if (t.id === 'logout') { if (dirty && !(await ask('Hay cambios sin guardar. ¿Salir igual?'))) return; return logout(); }
+  if (t.id === 'reset') { if (!(await ask('¿Borrar todas las semanas, pedidos, reuniones y el registro? Quedan el equipo, los feriados y las reglas.'))) return;
+    S.weeks = JSON.parse(JSON.stringify(SEED_WEEKS)); S.reqs = []; S.meetings = []; S.log = []; mark('Borró los datos de prueba'); ui.week = iso(monday(new Date())); ui.tab = 'semana'; render();
+    if (await persist()) toast('Listo, datos de prueba borrados.'); return; }
   if (t.id === 'saveAll') { if (await persist()) toast('Cambios guardados.'); return; }
   if (t.id === 'prev' || t.id === 'next') { ui.week = iso(addD(pd(ui.week), t.id === 'prev' ? -7 : 7)); return render(); }
   if (t.id === 'today') { ui.week = iso(monday(new Date())); return render(); }
