@@ -83,6 +83,17 @@ td.ed{cursor:pointer}td.ed:hover{background:#eef0ff}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .pl tbody td:first-child,.pl thead tr:nth-child(2) th:first-child,.pl tfoot td:first-child{position:sticky;left:0;z-index:1;background:#fff}
 .pl thead tr:nth-child(2) th:first-child{background:#f2f2f2}.pl .ex td:first-child{background:var(--pink)}.pl tfoot td:first-child{background:var(--grn)}.cl .ex td:first-child{background:#f4f4f4}.cl tfoot td:first-child{background:#fff}
+.pr{display:grid;grid-template-columns:minmax(0,8rem) minmax(0,15rem) minmax(0,8rem) minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.lst.pl2 li.pr{display:grid;padding:8px 0}
+.ph{font-size:13px;font-weight:700;color:var(--mute);padding:6px 0;border-bottom:1px solid var(--line)}
+.pr .nm{font-weight:700}.pr select{width:100%}.pr .na{color:var(--mute);padding-left:10px}.pr .acts{display:flex;gap:6px;justify-content:flex-end}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.fld{display:flex;flex-direction:column;gap:6px}.fld>span:first-child{font-size:14px;font-weight:700}.fld small{font-size:13px;color:var(--mute)}.fld input,.fld select{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative;display:inline-flex}.chip input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mute)}
+.chip input:checked+span{background:#2b45e0;border-color:#2b45e0;color:#fff}.chip input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}.chip input:disabled+span{opacity:.6}
+@media(max-width:820px){.ph{display:none}.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pr .nm{grid-column:1}.pr .acts{grid-column:2;grid-row:1}.pr .chips{grid-column:1/-1}.pr select[data-mode],.pr select[data-hw]{grid-column:1/-1}.pr .na{display:none}}
 @media(max-width:700px){nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}nav button{flex:none;padding:0 12px}h1{font-size:24px}header .row{width:100%}#me{width:100%!important}.bar>button{flex:1 1 auto}.lst li .nm{flex-basis:100%}}
 @media(max-width:600px){table.cl{min-width:0}.cl td,.cl th{padding:5px 3px;font-size:12px}.cl thead th{white-space:normal}.cl td:first-child,.cl th:first-child{width:auto;padding-left:6px}.cl tfoot td{white-space:normal}
 .stack thead{display:none}.stack tr{display:grid;padding-block:6px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:#555}.pl{font-size:12px}.pl td,.pl th{padding:4px 5px}}
@@ -117,7 +128,7 @@ const homesOf = p => p.homes == null ? S.settings.perWeek : p.homes;
 S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || [];
 const DAYS = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES'];
 const DSH = ['Lun','Mar','Mié','Jue','Vie'];
-const MODES = {rot:'Con homes',full:'Home 100% (solo viene a reuniones)',office:'Siempre presencial',none:'No aplica (-)'};
+const MODES = {rot:'Con homes',full:'Home 100% (solo reuniones)',office:'Siempre presencial',none:'No aplica (-)'};
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let ui = {tab:'semana', role:'sup', week:null, me:''};
@@ -302,16 +313,22 @@ async function sumXLS(){
 function vEquipo(){
   const sup = isSup(), st = S.settings, dis = sup ? '' : ' disabled';
   const admins = S.people.filter(p => p.admin && p.name !== 'Charly').map(p => esc(p.name)).join(' y ') || 'nadie';
-  let h = '<div class="grid" style="margin-bottom:18px"><div class="card"><h2>Reglas de rotación</h2><div class="days">Días con home posible:<br>' +
-    DSH.map((d, i) => '<label><input type="checkbox" data-day="' + i + '"' + (st.days.includes(i) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</div>' +
-    '<div class="row"><label>Homes por semana (valor por defecto) <select id="pw"' + dis + '>' + [1,2,3].map(n => '<option' + (st.perWeek === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
-    '<div class="row" style="margin-top:8px"><label>Puestos en la oficina <input id="seats" type="number" min="0" style="width:90px" value="' + (st.seats || 0) + '"' + dis + '></label></div><p class="note" style="margin-top:0">Si se carga, el generador agrega los homes que hagan falta para que la gente presencial entre en la oficina, rotando quién se queda en casa.</p>' +
-    '<div class="row" style="margin-top:8px"><label>Máximo de homes por día <input id="cap" type="number" min="0" style="width:90px" value="' + st.cap + '"' + dis + '></label></div><div class="row" style="margin-top:8px"><label>Mínimo de presenciales por día <input id="minp" type="number" min="0" style="width:90px" value="' + (st.minPres || 0) + '"' + dis + '></label></div><p class="note">0 = sin límite. El generador reparte los rotativos mirando el historial: a cada persona le toca el día de la semana que menos tuvo.</p></div>' +
-    '<div class="card"><h2>Supervisoras</h2><p style="margin:0">Administran la app: ' + admins + '.</p><p class="note">Son las que entran con PIN y arman las planillas.</p></div></div>';
-  h += '<h2>Colaboradores (' + S.people.length + ')</h2><ul class="lst">' + S.people.map((p, i) => '<li><span class="nm">' + esc(p.name) + '</span>' +
+  const fld = (lbl, ctl, help) => '<label class="fld"><span>' + lbl + '</span>' + ctl + (help ? '<small>' + help + '</small>' : '') + '</label>';
+  const num = (id, v) => '<input id="' + id + '" type="number" min="0" inputmode="numeric" value="' + v + '"' + dis + '>';
+  let h = '<div class="card" style="margin-bottom:12px"><h2>Reglas de rotación</h2><p class="note" style="margin:0 0 12px">El generador reparte los homes mirando el historial: a cada persona le toca el día que menos tuvo. En los números, 0 significa sin límite.</p>' +
+    '<div class="fld" style="margin-bottom:14px"><span>Días con home posible</span><span class="chips">' + DSH.map((d, i) => '<label class="chip"><input type="checkbox" data-day="' + i + '"' + (st.days.includes(i) ? ' checked' : '') + dis + '><span>' + d + '</span></label>').join('') + '</span></div>' +
+    '<div class="rules">' +
+    fld('Homes por semana (por defecto)', '<select id="pw"' + dis + '>' + [1,2,3].map(n => '<option' + (st.perWeek === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>', 'Se puede cambiar por persona abajo.') +
+    fld('Puestos en la oficina', num('seats', st.seats || 0), 'Si se pasa, agrega homes rotando.') +
+    fld('Máximo de homes por día', num('cap', st.cap)) +
+    fld('Mínimo de presenciales por día', num('minp', st.minPres || 0)) +
+    '</div></div>' +
+    '<p class="note" style="margin:0 0 22px">Supervisoras: ' + admins + '. Son las que entran con PIN y arman las planillas.</p>';
+  h += '<h2>Colaboradores (' + S.people.length + ')</h2><div class="pr ph"><span>Nombre</span><span>Tipo</span><span>Homes por semana</span><span>Días fijos</span><span></span></div><ul class="lst pl2">' + S.people.map((p, i) => '<li class="pr"><span class="nm">' + esc(p.name) + '</span>' +
     '<select data-mode="' + i + '" aria-label="Tipo de home de ' + esc(p.name) + '"' + dis + '>' + Object.entries(MODES).map(([k, v]) => '<option value="' + k + '"' + (p.mode === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
-    (p.mode === 'rot' ? '<label>Homes por semana <select data-hw="' + i + '"' + dis + '>' + [0,1,2,3,4,5].map(n => '<option' + (homesOf(p) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><span class="days" title="Días fijos">Fijos: ' + DSH.map((d, j) => '<label><input type="checkbox" data-fx="' + i + '" data-d="' + j + '"' + ((p.fixed || []).includes(j) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</span>' : '') +
-        (sup ? '<button data-up="' + i + '" aria-label="Subir">↑</button><button data-del="' + i + '" aria-label="Quitar">Quitar</button>' : '') + '</li>').join('') + '</ul>';
+    (p.mode === 'rot' ? '<select data-hw="' + i + '" aria-label="Homes por semana de ' + esc(p.name) + '"' + dis + '>' + [0,1,2,3,4,5].map(n => '<option value="' + n + '"' + (homesOf(p) === n ? ' selected' : '') + '>' + n + (n === 1 ? ' home' : ' homes') + '</option>').join('') + '</select>' +
+      '<span class="chips">' + DSH.map((d, j) => '<label class="chip"><input type="checkbox" data-fx="' + i + '" data-d="' + j + '"' + ((p.fixed || []).includes(j) ? ' checked' : '') + dis + '><span>' + d + '</span></label>').join('') + '</span>' : '<span class="na">—</span><span class="na">—</span>') +
+    '<span class="acts">' + (sup ? '<button data-up="' + i + '" aria-label="Subir a ' + esc(p.name) + '">↑</button><button data-del="' + i + '" aria-label="Quitar a ' + esc(p.name) + '">Quitar</button>' : '') + '</span></li>').join('') + '</ul>';
   if (sup) h += '<form id="addP" class="row" style="margin-top:14px"><input id="np" placeholder="Nombre" aria-label="Nombre nuevo" required><button class="pri">Agregar persona</button></form>';
   if (sup && (!SERVER || ui.who === 'Charly')) h += '<div class="card" style="margin-top:28px;border-color:#ffb3a8"><h2>Empezar de cero</h2><p style="margin:0">Borra las semanas armadas, los pedidos, las reuniones y el registro de cambios. Quedan el equipo, los feriados, las reglas y los PIN. La planilla real del 07/12 se conserva.</p><p class="note">Solo lo ves vos. Usalo cuando Sophi y May terminen de probar.</p><p style="margin-bottom:0"><button id="reset" style="border-color:#8a1200;color:#8a1200">Borrar datos de prueba</button></p></div>';
   return h;
