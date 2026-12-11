@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homes y feriados</title>
+<meta name="claude:search" content="Planilla semanal de home office y feriados de un equipo de trabajo. Las supervisoras arman los homes fijos o rotativos, marcan feriados y guardan cada semana en un historial. Se ve como la planilla de Excel del equipo, con HOME en azul, feriados en rosa y el conteo de presenciales, y se descarga como imagen o Excel.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE: herramienta de oficina, clara y directa, en español rioplatense.
+   IDEA: la planilla semanal que el sector ya comparte por WhatsApp, ahora viva.
+   PICTURE: la planilla misma, grande, con sus colores originales.
+   COLOUR and TYPE: amarillo del encabezado, magenta de los números, azul de HOME, verde de presencial; Manrope.
+   LAYOUT: barra de pestañas arriba, planilla al centro, acciones encima de la planilla. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--ink:light-dark(#16171b,#ececf0);--mute:light-dark(#5d6068,#a3a6ae);--line:light-dark(#dedfe3,#33353c);--card:light-dark(#f6f6f8,#1e2026);--yel:#ffe94d;--mag:#d4128a;--blue:#1f33d6;--grn:#c6e2b5;--pink:#e6b3cf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--yel);color:#16171b}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:800}
+h1 small{display:block;font-size:14px;font-weight:600;opacity:.75;margin-top:4px}
+h2{font-size:22px;margin:0 0 6px}
+.seg{display:inline-flex;border:2px solid #16171b;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:#16171b;min-height:40px}
+.seg button.on{background:#16171b;color:var(--yel)}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 max(4vw,14px)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);font-weight:700}
+nav button.on{color:var(--ink);border-color:var(--mag)}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,td.ed:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar .grow{flex:1}
+.wk{font-weight:800;font-size:18px;min-width:9ch;text-align:center}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.tag.warn{background:#ffe3de;color:#8a1200;border-color:#ffb3a8}
+.pl th.mt{background:#cfe0ff}.pl th.mt small{display:block;font-size:10px;color:var(--blue)}
+textarea{width:100%;min-height:160px;font:14px/1.45 Manrope,system-ui,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tag.ok{background:#e3f3d9;color:#245a12;border-color:#b9dca5}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.scroll{overflow-x:auto}
+table.pl{border-collapse:collapse;width:100%;min-width:560px;background:#fff;color:#111;font:700 14px/1.2 Arial,Helvetica,sans-serif}
+.pl td,.pl th{border:1px solid #9a9a9a;padding:5px 8px;text-align:center;white-space:nowrap}
+.pl .tt{background:var(--yel);color:var(--mag);font-size:15px}
+.pl thead tr:nth-child(2) th{background:#f2f2f2}
+.pl td:first-child,.pl th:first-child{text-align:left;width:22%}
+.pl .ex td{background:var(--pink)}
+.pl .n{color:var(--mag)}.pl .h{color:var(--blue)}.pl .f{color:var(--mag)}.pl .x{color:var(--mag)}.pl .l{color:#c25e00}.pl tfoot td.warn{background:#ffb3a8;color:#8a1200}
+.pl tfoot td{background:var(--grn)}
+.cl td.n{background:#dff2d3;color:#245a12;font-weight:600}.cl td.h{background:#2b45e0;color:#fff}.cl td.l{background:#ffd9b3;color:#8a3d00}.cl td.f{background:#ececec;color:#777}.cl td.x{color:#bbb}.cl .ex td{background:#f4f4f4;color:#999}.cl tfoot td{background:#fff;border-top:2px solid #333}.cl tfoot td.warn{background:#ffb3a8}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:10px 0 0}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.pl tr.me td{box-shadow:inset 0 0 0 9999px rgba(255,233,77,.55)}
+td.ed{cursor:pointer}td.ed:hover{background:#eef0ff}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:32px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lst li .nm{flex:1 1 140px;font-weight:700}
+.days label{display:inline-flex;gap:6px;align-items:center;margin-right:12px;min-height:44px}
+.days input{min-height:0;width:20px;height:20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16171b;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#dlg.on{display:flex}
+#dlg .card{max-width:420px;background:var(--bg)}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:6px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:#555}.pl{font-size:12px}.pl td,.pl th{padding:4px 5px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="band"><div class="wrap">
+  <h1>Homes y feriados<small>Sector Reembolsos</small></h1>
+  <div class="row"><label style="font-size:14px;font-weight:700">Editando como <select id="who" aria-label="Supervisora que edita"></select></label>
+    <button id="saveAll" class="pri hide">Guardar cambios</button>
+  </div>
+</div></header>
+<nav aria-label="Secciones"><button data-tab="semana">Semana</button><button data-tab="historial">Historial</button><button data-tab="resumen">Resumen mensual</button><button data-tab="pedidos">Pedidos</button><button data-tab="equipo">Equipo</button><button data-tab="feriados">Feriados y reuniones</button><button data-tab="registro">Registro</button></nav>
+<main class="band"><div class="wrap" id="view"></div></main>
+<p class="note band" style="padding-top:0">Prototipo de uso interno de las supervisoras. Al equipo se le comparte la imagen de cada semana por WhatsApp.</p>
+</div>
+<div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgT" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button id="dlgNo">Cancelar</button><button id="dlgOk" class="pri">Confirmar</button></div></div></div>
+<div id="toast" role="status"></div>
+<script id="data" type="application/json">{"v":1,"settings":{"days":[1,2,3,4],"perWeek":1,"cap":0,"minPres":0,"seats":0},"meetings":[],"reqs":[],"log":[],"people":[{"id":"p1","name":"Mariel","mode":"none","admin":true},{"id":"p2","name":"Rafael","mode":"none","admin":true},{"id":"p3","name":"Sophi","mode":"rot"},{"id":"p4","name":"Gabi","mode":"rot"},{"id":"p5","name":"May","mode":"rot"},{"id":"p6","name":"Romi","mode":"rot"},{"id":"p7","name":"Marian","mode":"rot"},{"id":"p8","name":"Cin","mode":"rot"},{"id":"p9","name":"Luana","mode":"rot"},{"id":"p10","name":"Rocio","mode":"rot"},{"id":"p11","name":"Fran","mode":"rot"},{"id":"p12","name":"Matias","mode":"rot"},{"id":"p13","name":"Thay","mode":"rot"},{"id":"p14","name":"Gise","mode":"rot"},{"id":"p15","name":"Charly","mode":"rot"},{"id":"p16","name":"Julieta","mode":"rot"},{"id":"p17","name":"Nadia","mode":"rot"},{"id":"p18","name":"Antonella","mode":"rot"},{"id":"p19","name":"Aylen","mode":"rot"},{"id":"p20","name":"Tobi","mode":"rot"},{"id":"p21","name":"Ian","mode":"rot"},{"id":"p22","name":"Jimena","mode":"rot"},{"id":"p23","name":"Jennifer","mode":"rot"},{"id":"p24","name":"Christiane","mode":"rot"}],"holidays":[{"d": "2026-12-08", "n": "Inmaculada Concepción"}, {"d": "2026-12-25", "n": "Navidad"}, {"d": "2027-01-01", "n": "Año Nuevo"}, {"d": "2027-02-08", "n": "Carnaval"}, {"d": "2027-02-09", "n": "Carnaval"}, {"d": "2027-03-24", "n": "Día de la Memoria"}, {"d": "2027-03-26", "n": "Viernes Santo"}, {"d": "2027-04-02", "n": "Malvinas"}, {"d": "2027-05-01", "n": "Día del Trabajador"}, {"d": "2027-05-25", "n": "Revolución de Mayo"}, {"d": "2027-06-20", "n": "Belgrano"}, {"d": "2027-06-21", "n": "Güemes (trasladado)"}, {"d": "2027-07-09", "n": "Independencia"}, {"d": "2027-08-16", "n": "San Martín (trasladado)"}, {"d": "2027-10-11", "n": "Diversidad Cultural (trasladado)"}, {"d": "2027-11-22", "n": "Soberanía Nacional (a confirmar)"}, {"d": "2027-12-08", "n": "Inmaculada Concepción"}, {"d": "2027-12-25", "n": "Navidad"}],"weeks":{"2026-12-07":{"saved":true,"savedAt":"2026-12-04T16:12","hol":[false,true,false,false,false],"rows":[["Mariel","XXXXX"],["Rafael","XXXXX"],["Sophi","PPPHP"],["Gabi","PPHPP"],["May","PPPPH"],["Romi","PPPHP"],["Marian","PPPPH"],["Cin","PPPPH"],["Luana","PPPHP"],["Rocio","PPPHP"],["Fran","PPPPH"],["Matias","PPHPP"],["Thay","PPHPP"],["Gise","PPHPP"],["Charly","PPHPP"],["Julieta","PPPHP"],["Nadia","PPPPH"],["Antonella","PPPPH"],["Aylen","PPPHP"],["Tobi","PPPHP"],["Ian","PPHPP"],["Jimena","PPPPP"],["Jennifer","PPPPH"],["Christiane","PPHPP"]]}}}</script>
+<script id="main">
+{
+const MAIN = document.currentScript.textContent;
+const SHELL = document.getElementById('app').innerHTML;
+const HEAD = document.head.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, '');
+const STANDALONE = !(window.claude && window.claude.use);
+let S = JSON.parse(document.getElementById('data').textContent);
+if (STANDALONE) { try { const ls = localStorage.getItem('hf-data'); if (ls) S = JSON.parse(ls); } catch (e) {} }
+S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || [];
+const DAYS = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES'];
+const DSH = ['Lun','Mar','Mié','Jue','Vie'];
+const MODES = {rot:'Rotativo',fixed:'Home fijo',office:'Siempre presencial',none:'No aplica (-)'};
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ui = {tab:'semana', role:'sup', week:null, me:'', view:'clara'};
+try { Object.assign(ui, JSON.parse(sessionStorage.getItem('hf-ui') || '{}')); } catch (e) {}
+let dirty = false, artifact = null, downloads = null;
+
+const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const ddmm = d => String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay()+6)%7; x.setDate(x.getDate()-w); return x; };
+const addD = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const wkLabel = k => { const m = pd(k); return ddmm(m) + ' - ' + ddmm(addD(m,4)); };
+if (!ui.week) ui.week = iso(monday(new Date()));
+const isSup = () => true;
+
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
+function ask(t){ return new Promise(r => { $('#dlgT').textContent = t; $('#dlg').classList.add('on'); $('#dlgOk').onclick = () => { $('#dlg').classList.remove('on'); r(true); }; $('#dlgNo').onclick = () => { $('#dlg').classList.remove('on'); r(false); }; $('#dlgOk').focus(); }); }
+const stamp = () => { const n = new Date(); return iso(n) + ' ' + String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); };
+const meetOf = k => { const m = pd(k); return [0,1,2,3,4].map(i => S.meetings.some(x => x.d === iso(addD(m,i)))); };
+const holOf = k => { const m = pd(k); return [0,1,2,3,4].map(i => S.holidays.some(h => h.d === iso(addD(m,i)))); };
+const done = k => iso(addD(pd(k), 4)) < iso(new Date());
+const LBL = {P:'presencial', H:'HOME', L:'licencia', X:'-'};
+function mark(msg){ dirty = true; $('#saveAll').classList.remove('hide'); if (msg) { S.log.unshift({t:stamp(), who:ui.who || 'Supervisora', what:msg}); S.log.length = Math.min(S.log.length, 500); } }
+
+function buildDoc(){
+  Object.keys(S.weeks).forEach(k => { const w = S.weeks[k]; if (done(k) && !w.saved) { w.saved = true; w.savedAt = iso(addD(pd(k), 4)) + 'T23:59'; w.auto = true; } });
+  const data = JSON.stringify(S).replace(/</g, '\\u003c');
+  return '<!DOCTYPE html>\n<html lang="es">\n<head>' + HEAD + '</head>\n<body>\n<div id="app">' + SHELL + '</div>\n' +
+    document.getElementById('dlg').outerHTML + '\n<div id="toast" role="status"></div>\n' +
+    '<script id="data" type="application/json">' + data + '<\/script>\n<script id="main">' + MAIN + '<\/script>\n</body>\n</html>\n';
+}
+async function persist(){
+  sessionStorage.setItem('hf-ui', JSON.stringify(ui));
+  if (STANDALONE) { try { buildDoc(); localStorage.setItem('hf-data', JSON.stringify(S)); dirty = false; return true; } catch (e) { toast('No se pudo guardar en este navegador.'); return false; } }
+  if (!artifact) { toast('No se pudo guardar: esta vista no tiene permiso de edición.'); return false; }
+  try { await artifact.publish(buildDoc()); dirty = false; return true; }
+  catch (e) { toast(e && e.code === 'conflict' ? 'Otra persona guardó al mismo tiempo. Se recarga su versión.' : 'Solo las supervisoras con permiso de edición pueden guardar.'); return false; }
+}
+
+function generate(k){
+  const m = pd(k), hol = [0,1,2,3,4].map(i => S.holidays.some(h => h.d === iso(addD(m,i))));
+  const meet = meetOf(k), st = S.settings, avail = st.days.filter(d => !hol[d] && !meet[d]);
+  const wn = Math.round((m - new Date(2026,0,5)) / 6048e5);
+  const keep = {}; (S.weeks[k] ? S.weeks[k].rows : []).forEach(([n, s]) => { if (s.includes('L')) keep[n] = s; });
+  const past = {}, last = {};
+  Object.keys(S.weeks).filter(x => x < k).sort().forEach(x => { const w = S.weeks[x]; w.rows.forEach(([n, s]) => {
+    const a = past[n] || (past[n] = [0,0,0,0,0]), ds = [];
+    s.split('').forEach((v, d) => { if (v === 'H' && !w.hol[d]) { a[d]++; ds.push(d); } }); last[n] = ds; }); });
+  const load = [0,0,0,0,0], active = [0,0,0,0,0];
+  const rows = S.people.map(p => {
+    if (p.mode === 'none') return [p.name, 'XXXXX'.split('')];
+    const c = ['P','P','P','P','P'];
+    if (keep[p.name]) keep[p.name].split('').forEach((v, d) => { if (v === 'L') c[d] = 'L'; });
+    if (p.mode === 'fixed') (p.fixed || []).forEach(d => { if (!hol[d] && !meet[d] && c[d] === 'P') { c[d] = 'H'; load[d]++; } });
+    c.forEach((v, d) => { if (v !== 'L') active[d]++; });
+    return [p.name, c, p];
+  });
+  const lim = [0,1,2,3,4].map(d => Math.min(st.cap > 0 ? st.cap : 1e9, st.minPres > 0 ? active[d] - st.minPres : 1e9));
+  let rot = rows.filter(r => r[2] && r[2].mode === 'rot');
+  if (rot.length) { const o = ((wn % rot.length) + rot.length) % rot.length; rot = rot.slice(o).concat(rot.slice(0, o)); }
+  const tot = rot.length * st.perWeek + load.reduce((a, b) => a + b, 0);
+  const tgt = Math.ceil(tot / Math.max(1, avail.length));
+  rot.forEach(([n, c]) => {
+    const pa = (past[n] || [0,0,0,0,0]).slice(), ls = last[n] || [];
+    for (let j = 0; j < st.perWeek; j++) {
+      let cs = avail.filter(d => c[d] === 'P' && load[d] < lim[d]);
+      if (!cs.length) break;
+      const under = cs.filter(d => load[d] < tgt); if (under.length) cs = under;
+      cs.sort((a, b) => (pa[a] - pa[b]) || ((ls.includes(a) ? 1 : 0) - (ls.includes(b) ? 1 : 0)) || (load[a] - load[b]));
+      const d = cs[0]; c[d] = 'H'; load[d]++; pa[d]++;
+    }
+  });
+  if (st.seats > 0) avail.forEach(d => {
+    const pres = () => rows.filter(r => r[2] && r[1][d] === 'P').length;
+    while (pres() > st.seats) {
+      const cand = rot.filter(([, c]) => c[d] === 'P').sort((a, b) => (a[1].filter(v => v === 'H').length - b[1].filter(v => v === 'H').length) || ((past[a[0]] || [0,0,0,0,0])[d] - (past[b[0]] || [0,0,0,0,0])[d]))[0];
+      if (!cand) break; cand[1][d] = 'H'; load[d]++;
+    }
+  });
+  const w = { saved:false, hol, meet, rows: rows.map(r => [r[0], r[1].join('')]) };
+  S.reqs.filter(q => q.st === 'ok' && !q.applied).forEach(q => applyReq(q, w, k));
+  return w;
+}
+
+function applyReq(q, only, onlyK){
+  const set = (ds, v) => { const k = iso(monday(pd(ds))), w = onlyK ? (k === onlyK ? only : null) : S.weeks[k]; if (!w) return false;
+    const d = (pd(ds).getDay() + 6) % 7, row = w.rows.find(x => x[0] === q.who); if (!row || d > 4) return false;
+    const a = row[1].split(''); if (v === 'H' && !q.from) a.forEach((x, i) => { if (x === 'H') a[i] = 'P'; }); a[d] = v; row[1] = a.join(''); return true; };
+  const okTo = set(q.to, 'H'); const okFrom = q.from ? set(q.from, 'P') : true;
+  if (okTo && okFrom) q.applied = true; return q.applied;
+}
+function cellsFor(w){
+  const cnt = [0,0,0,0,0];
+  const grid = w.rows.map(([n, s]) => [n, s.split('').map((v, d) => {
+    if (w.hol[d]) return {t:'FERIADO', c:'f'};
+    if (v === 'X') return {t:'-', c:'x'};
+    if (v === 'H') return {t:'HOME', c:'h'};
+    if (v === 'L') return {t:'LICENCIA', c:'l'};
+    return {t:String(++cnt[d]), c:'n'};
+  }), s === 'XXXXX']);
+  const mp = S.settings.minPres || 0, se = S.settings.seats || 0;
+  return { grid, cnt, foot: cnt.map((c, d) => w.hol[d] ? {t:'FERIADO', c:'f'} : {t:String(c), c: (mp && c < mp) || (se && c > se) ? 'warn' : ''}) };
+}
+
+const CL = {n:'Oficina', h:'Home', l:'Licencia', f:'Feriado', x:''};
+const clT = (c, cl) => cl ? (c.c in CL ? CL[c.c] : c.t) : c.t;
+const dayHead = (k, i, cl) => cl ? DSH[i] + ' ' + ddmm(addD(pd(k), i)) : DAYS[i];
+const footT = (c, cl) => cl && c.c !== 'f' ? c.t + ' en oficina' : c.t;
+function sheet(k, w, editable){
+  const {grid, foot} = cellsFor(w), cl = ui.view === 'clara';
+  const me = ui.me.trim().toLowerCase();
+  return '<div class="scroll"><table class="pl' + (cl ? ' cl' : '') + '" id="pl"><thead><tr><th class="tt" colspan="6">' + wkLabel(k) + '</th></tr><tr><th>' + (cl ? 'Nombre' : 'NOMBRES') + '</th>' + DAYS.map((d, i) => (w.meet && w.meet[i] ? '<th class="mt">' + dayHead(k, i, cl) + '<small>REUNIÓN GENERAL</small></th>' : '<th>' + dayHead(k, i, cl) + '</th>')).join('') + '</tr></thead><tbody>' +
+    grid.map(([n, cs, ex], r) => '<tr class="' + (ex ? 'ex ' : '') + (me && n.toLowerCase().includes(me) ? 'me' : '') + '"><td>' + esc(n) + '</td>' +
+      cs.map((c, d) => '<td class="' + c.c + (editable && !w.hol[d] ? ' ed" tabindex="0" data-r="' + r + '" data-d="' + d : '') + '">' + clT(c, cl) + '</td>').join('') + '</tr>').join('') +
+    '</tbody><tfoot><tr><td>' + (cl ? 'Total' : 'PRESENCIAL') + '</td>' + foot.map(c => '<td class="' + c.c + '">' + footT(c, cl) + '</td>').join('') + '</tr></tfoot></table></div>';
+}
+
+function vSemana(){
+  const k = ui.week, w = S.weeks[k], closed = done(k), sup = isSup() && !closed;
+  const homes = w ? cellsFor(w).grid.reduce((a, [, cs]) => (cs.forEach((c, d) => { if (c.c === 'h') a[d]++; }), a), [0,0,0,0,0]) : null;
+  let h = '<div class="bar"><button id="prev" aria-label="Semana anterior">‹</button><span class="wk">' + wkLabel(k) + '</span><button id="next" aria-label="Semana siguiente">›</button><button id="today">Esta semana</button>' +
+    '<span class="grow"></span>' + (w ? (closed ? '<span class="tag ok">Cerrada: se guardó sola al terminar el viernes</span>' : w.saved ? '<span class="tag ok">Guardada en historial</span>' : '<span class="tag">Borrador</span>') : '') + '</div>';
+  if (!w) {
+    h += '<div class="empty"><h2>Todavía no hay homes para esta semana</h2>' + (sup ? '<p class="note">Se arman con los homes fijos, la rotación y los feriados cargados.</p><p class="row" style="justify-content:center"><button class="pri" id="gen">Generar homes</button><button id="copy">Copiar semana anterior</button><button id="genm">Generar el mes</button></p>' : '<p class="note">Esta semana ya pasó y no tiene planilla.</p>') + '</div>';
+    return h;
+  }
+  h += '<div class="bar">' + (sup ? '<button id="gen">Regenerar</button><button id="copy">Copiar semana anterior</button><button id="genm">Generar el mes</button>' + (w.saved ? '' : '<button class="pri" id="keep">Guardar en historial</button>') : '') +
+    '<button id="png">Descargar imagen</button><button id="xls">Descargar Excel</button><span class="grow"></span>' +
+    '<input id="me" placeholder="Buscar mi nombre" aria-label="Buscar mi nombre" value="' + esc(ui.me) + '" style="width:190px"></div>';
+  const mp = S.settings.minPres || 0, lows = mp ? cellsFor(w).cnt.map((c, d) => !w.hol[d] && c < mp ? DSH[d] + ' (' + c + ')' : '').filter(Boolean) : [];
+  const se = S.settings.seats || 0, overs = se ? cellsFor(w).cnt.map((c, d) => !w.hol[d] && c > se ? DSH[d] + ' (' + c + ')' : '').filter(Boolean) : [];
+  if (overs.length) h += '<p><span class="tag warn">Hay más presenciales que puestos (' + se + ') el ' + overs.join(', ') + '</span></p>';
+  if (lows.length) h += '<p><span class="tag warn">Atención: quedan menos de ' + mp + ' presenciales el ' + lows.join(', ') + '</span></p>';
+  h += '<div class="bar"><span style="font-weight:700">Vista</span><div class="seg" role="group" aria-label="Vista" style="border-color:var(--ink)"><button data-view="clara">Clara</button><button data-view="planilla">Planilla original</button></div></div>';
+  h += sheet(k, w, sup);
+  if (ui.view === 'clara') h += '<div class="legend"><span><i style="background:#dff2d3;border:1px solid #9ccf86"></i>Oficina</span><span><i style="background:#2b45e0"></i>Home</span><span><i style="background:#ffd9b3"></i>Licencia</span><span><i style="background:#ececec"></i>Feriado</span></div>';
+  h += '<p class="note">Homes por día: ' + DSH.map((d, i) => d + ' ' + (w.hol[i] ? 'feriado' : homes[i])).join(' · ') + '.' + ((S.settings.seats || 0) ? ' Puestos en la oficina: ' + S.settings.seats + '.' : '') + (sup ? ' Tocá una celda para cambiarla: presencial, HOME, LICENCIA (vacaciones o licencia) o "-" (no aplica).' : '') + '</p>';
+  return h;
+}
+
+function vHist(){
+  const ks = Object.keys(S.weeks).filter(k => S.weeks[k].saved || done(k)).sort().reverse();
+  if (!ks.length) return '<div class="empty"><h2>Todavía no hay semanas guardadas</h2></div>';
+  return '<h2>Semanas guardadas</h2><p class="note" style="margin-bottom:12px">Cada semana se guarda y se bloquea sola cuando termina el viernes. Queda congelada aunque después cambie el equipo.</p><div class="grid">' +
+    ks.map(k => { const w = S.weeks[k], g = cellsFor(w).grid; const hc = g.reduce((a, [, cs]) => a + cs.filter(c => c.c === 'h').length, 0);
+      return '<div class="card"><div style="font-weight:800;font-size:18px">' + wkLabel(k) + '</div><div class="note">' + hc + ' homes' + (w.hol.some(Boolean) ? ' · con feriado' : '') + (w.savedAt ? ' · guardada ' + esc(w.savedAt.slice(8,10) + '/' + w.savedAt.slice(5,7)) : '') + '</div><p style="margin-bottom:0"><button data-open="' + k + '">Ver planilla</button></p></div>'; }).join('') + '</div>';
+}
+
+function monthData(mo){
+  const P = {}, order = [];
+  Object.keys(S.weeks).sort().forEach(k => { const w = S.weeks[k], m = pd(k);
+    w.rows.forEach(([n, s]) => s.split('').forEach((v, d) => { const dt = addD(m, d); if (iso(dt).slice(0,7) !== mo || w.hol[d] || v === 'X') return;
+      if (!P[n]) { P[n] = {h:0, l:0, p:0, days:[]}; order.push(n); } const o = P[n];
+      if (v === 'H') { o.h++; o.days.push(ddmm(dt)); } else if (v === 'L') o.l++; else o.p++; })); });
+  return order.map(n => [n, P[n]]);
+}
+function vRes(){
+  if (!ui.month) ui.month = iso(new Date()).slice(0,7);
+  const rows = monthData(ui.month), drafts = Object.keys(S.weeks).some(k => !S.weeks[k].saved && !done(k) && [0,1,2,3,4].some(d => iso(addD(pd(k), d)).slice(0,7) === ui.month));
+  let h = '<div class="bar"><label>Mes <input type="month" id="mon" value="' + esc(ui.month) + '"></label><span class="grow"></span>' + (rows.length ? '<button id="rxls">Descargar Excel</button>' : '') + '</div>';
+  if (!rows.length) return h + '<div class="empty"><h2>No hay planillas en este mes</h2></div>';
+  h += '<table class="pl stack" style="min-width:0"><thead><tr><th>Nombre</th><th>Homes</th><th>Días de home</th><th>Licencia</th><th>Presencial</th></tr></thead><tbody>' +
+    rows.map(([n, o]) => '<tr><td data-l="Nombre">' + esc(n) + '</td><td data-l="Homes" class="h">' + o.h + '</td><td data-l="Días de home" style="white-space:normal;font-weight:600">' + o.days.join(', ') + '</td><td data-l="Licencia" class="l">' + o.l + '</td><td data-l="Presencial" class="n">' + o.p + '</td></tr>').join('') + '</tbody></table>';
+  return h + '<p class="note">Cuenta días hábiles sin feriados.' + (drafts ? ' Incluye semanas en borrador que todavía no se guardaron en el historial.' : '') + '</p>';
+}
+async function sumXLS(){
+  try { await loadXLSX(); } catch (e) { toast('No se pudo cargar el generador de Excel.'); return; }
+  const X = window.XLSX, rows = monthData(ui.month);
+  const ws = X.utils.aoa_to_sheet([['Nombre','Homes','Días de home','Licencia','Presencial'], ...rows.map(([n, o]) => [n, o.h, o.days.join(', '), o.l, o.p])]);
+  ws['!cols'] = [{wch:16},{wch:8},{wch:40},{wch:10},{wch:11}];
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Resumen');
+  dl('resumen homes ' + ui.month + '.xlsx', new Blob([X.write(wb, {bookType:'xlsx', type:'array'})]));
+}
+
+function vEquipo(){
+  const sup = isSup(), st = S.settings, dis = sup ? '' : ' disabled';
+  const admins = S.people.filter(p => p.admin).map(p => esc(p.name)).join(' y ') || 'nadie';
+  let h = '<div class="grid" style="margin-bottom:18px"><div class="card"><h2>Reglas de rotación</h2><div class="days">Días con home posible:<br>' +
+    DSH.map((d, i) => '<label><input type="checkbox" data-day="' + i + '"' + (st.days.includes(i) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</div>' +
+    '<div class="row"><label>Homes por persona por semana <select id="pw"' + dis + '>' + [1,2,3].map(n => '<option' + (st.perWeek === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
+    '<div class="row" style="margin-top:8px"><label>Puestos en la oficina <input id="seats" type="number" min="0" style="width:90px" value="' + (st.seats || 0) + '"' + dis + '></label></div><p class="note" style="margin-top:0">Si se carga, el generador agrega los homes que hagan falta para que la gente presencial entre en la oficina, rotando quién se queda en casa.</p>' +
+    '<div class="row" style="margin-top:8px"><label>Máximo de homes por día <input id="cap" type="number" min="0" style="width:90px" value="' + st.cap + '"' + dis + '></label></div><div class="row" style="margin-top:8px"><label>Mínimo de presenciales por día <input id="minp" type="number" min="0" style="width:90px" value="' + (st.minPres || 0) + '"' + dis + '></label></div><p class="note">0 = sin límite. El generador reparte los rotativos mirando el historial: a cada persona le toca el día de la semana que menos tuvo.</p></div>' +
+    '<div class="card"><h2>Supervisoras</h2><p style="margin:0">Administran la app: ' + admins + '.</p><p class="note">Marcá la casilla "Supervisora" en la lista. Pueden ser hasta dos.</p></div></div>';
+  h += '<h2>Colaboradores (' + S.people.length + ')</h2><ul class="lst">' + S.people.map((p, i) => '<li><span class="nm">' + esc(p.name) + '</span>' +
+    '<select data-mode="' + i + '" aria-label="Tipo de home de ' + esc(p.name) + '"' + dis + '>' + Object.entries(MODES).map(([k, v]) => '<option value="' + k + '"' + (p.mode === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
+    (p.mode === 'fixed' ? '<span class="days">' + DSH.map((d, j) => '<label><input type="checkbox" data-fx="' + i + '" data-d="' + j + '"' + ((p.fixed || []).includes(j) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</span>' : '') +
+    '<label class="days"><input type="checkbox" data-adm="' + i + '"' + (p.admin ? ' checked' : '') + dis + '>Supervisora</label>' +
+    (sup ? '<button data-up="' + i + '" aria-label="Subir">↑</button><button data-del="' + i + '" aria-label="Quitar">Quitar</button>' : '') + '</li>').join('') + '</ul>';
+  if (sup) h += '<form id="addP" class="row" style="margin-top:14px"><input id="np" placeholder="Nombre" aria-label="Nombre nuevo" required><button class="pri">Agregar persona</button></form>';
+  return h;
+}
+
+function vFer(){
+  const sup = isSup(), hs = [...S.holidays].sort((a, b) => a.d < b.d ? -1 : 1);
+  const ms = [...S.meetings].sort((a, b) => a.d < b.d ? -1 : 1);
+  const meetH = '<h2 style="margin-top:28px">Reuniones generales</h2><p class="note" style="margin-bottom:12px">Ese día van todos presencial y el generador no pone homes, ni siquiera los fijos.</p>' +
+    '<form id="addM" class="row" style="margin-bottom:12px"><input type="date" id="md" required aria-label="Fecha de la reunión"><input id="mn" placeholder="Detalle (opcional)" aria-label="Detalle"><button class="pri">Agregar reunión</button></form>' +
+    (ms.length ? '<ul class="lst">' + ms.map(x => { const d = pd(x.d); return '<li><span style="width:9ch;font-weight:800">' + ddmm(d) + '/' + d.getFullYear() + '</span><span class="nm" style="font-weight:600">Reunión general ' + esc(x.n || '') + '</span><button data-mdel="' + esc(x.d) + '">Quitar</button></li>'; }).join('') + '</ul>' : '<p class="note">No hay reuniones cargadas.</p>');
+  return '<h2>Feriados</h2><p class="note" style="margin-bottom:12px">Cargados los feriados nacionales hasta fin de 2027. Los días puente todavía no se publicaron: agregalos acá cuando salgan.</p>' +
+    (sup ? '<form id="addH" class="row" style="margin-bottom:12px"><input type="date" id="hd" required aria-label="Fecha"><input id="hn" placeholder="Motivo" aria-label="Motivo"><button class="pri">Agregar feriado</button></form>' : '') +
+    '<ul class="lst">' + hs.map(h => { const d = pd(h.d); return '<li><span style="width:9ch;font-weight:800">' + ddmm(d) + '/' + d.getFullYear() + '</span><span class="nm" style="font-weight:600">' + esc(h.n || '') + ' <span class="note">' + ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()] + '</span></span>' + (sup ? '<button data-hdel="' + esc(h.d) + '">Quitar</button>' : '') + '</li>'; }).join('') + '</ul>' + meetH;
+}
+
+function vPed(){
+  const opts = S.people.filter(p => p.mode !== 'none').map(p => '<option>' + esc(p.name) + '</option>').join('');
+  const fd = s => s ? ddmm(pd(s)) : '-';
+  const ST = {pend:['Pendiente',''], ok:['Aprobado','ok'], no:['Rechazado','warn']};
+  const qs = [...S.reqs].sort((a, b) => (a.st === 'pend' ? 0 : 1) - (b.st === 'pend' ? 0 : 1) || (a.at < b.at ? 1 : -1));
+  return '<h2>Pedidos de cambio de home</h2><p class="note" style="margin-bottom:12px">Anotá quién pidió mover su home. Al aprobarlo se cambia en la planilla. Si la semana todavía no está armada, se aplica cuando se genere.</p>' +
+    '<form id="addR" class="card" style="margin-bottom:16px"><div class="row"><label>Persona <select id="rw" required>' + opts + '</select></label><label>Home actual (si lo dejás vacío, se mueve el de esa semana) <input type="date" id="rf"></label><label>Lo quiere el <input type="date" id="rt" required></label></div><div class="row" style="margin-top:8px"><input id="rm" placeholder="Motivo" aria-label="Motivo" style="flex:1"><button class="pri">Anotar pedido</button></div></form>' +
+    (qs.length ? '<ul class="lst">' + qs.map(q => '<li><span class="nm">' + esc(q.who) + ' <span class="note" style="font-weight:600">del ' + fd(q.from) + ' al ' + fd(q.to) + (q.why ? ' · ' + esc(q.why) : '') + '</span></span><span class="tag ' + ST[q.st][1] + '">' + ST[q.st][0] + (q.st === 'ok' && !q.applied ? ', falta armar la semana' : '') + '</span>' +
+      (q.st === 'pend' ? '<button class="pri" data-rok="' + esc(q.id) + '">Aprobar</button><button data-rno="' + esc(q.id) + '">Rechazar</button>' : '') + '</li>').join('') + '</ul>' : '<div class="empty"><h2>No hay pedidos anotados</h2></div>');
+}
+
+function vLog(){
+  if (!S.log.length) return '<div class="empty"><h2>Todavía no hay cambios registrados</h2></div>';
+  return '<h2>Registro de cambios</h2><p class="note" style="margin-bottom:12px">Los últimos 500 cambios, del más nuevo al más viejo.</p><ul class="lst">' +
+    S.log.map(x => '<li><span style="width:15ch;font-weight:700">' + esc(x.t.slice(8,10) + '/' + x.t.slice(5,7) + ' ' + x.t.slice(11)) + '</span><span style="width:12ch;font-weight:800">' + esc(x.who) + '</span><span class="nm" style="font-weight:500">' + esc(x.what) + '</span></li>').join('') + '</ul>';
+}
+
+function render(){
+  sessionStorage.setItem('hf-ui', JSON.stringify(ui));
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  const adm = S.people.filter(p => p.admin).map(p => p.name); if (!adm.includes(ui.who)) ui.who = adm[0] || 'Supervisora';
+  $('#who').innerHTML = (adm.length ? adm : ['Supervisora']).map(n => '<option' + (n === ui.who ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+  document.querySelectorAll('[data-view]').forEach(b => { const on = b.dataset.view === ui.view; b.style.background = on ? 'var(--ink)' : 'transparent'; b.style.color = on ? 'var(--bg)' : 'var(--ink)'; });
+  document.querySelectorAll('[data-role]').forEach(b => b.classList.toggle('on', b.dataset.role === ui.role));
+  $('#view').innerHTML = ({semana:vSemana, historial:vHist, resumen:vRes, pedidos:vPed, equipo:vEquipo, feriados:vFer, registro:vLog})[ui.tab]();
+}
+
+/* ---------- export ---------- */
+function meetTxt(k){ const w = S.weeks[k], m = pd(k); const ds = (w.meet || []).map((v, d) => v ? ['lunes','martes','miércoles','jueves','viernes'][d] + ' ' + ddmm(addD(m, d)) : '').filter(Boolean); return ds.length ? 'Reunión general el ' + ds.join(' y ') + ': todos presencial' : ''; }
+function exportGrid(k){ const w = S.weeks[k], {grid, foot} = cellsFor(w); return {w, grid, foot}; }
+async function savePNG(k){
+  const {grid, foot} = exportGrid(k), mtxt = meetTxt(k), cw = [150,110,110,110,110,110], rh = 22, W = 700, H = rh * (grid.length + 3 + (mtxt ? 1 : 0)), sc = 2;
+  const cv = document.createElement('canvas'); cv.width = W*sc; cv.height = H*sc; const g = cv.getContext('2d'); g.scale(sc, sc);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle'; g.lineWidth = 1;
+  const cell = (x, y, w, t, bg, col, left) => { if (bg) { g.fillStyle = bg; g.fillRect(x, y, w, rh); } g.strokeStyle = '#9a9a9a'; g.strokeRect(x+.5, y+.5, w, rh); g.fillStyle = col; g.font = 'bold 13px Arial'; g.textAlign = left ? 'left' : 'center'; g.fillText(t, left ? x+6 : x+w/2, y+rh/2+1); };
+  const cl = ui.view === 'clara';
+  const COL = cl ? {n:'#245a12', h:'#ffffff', f:'#777777', x:'#bbbbbb', l:'#8a3d00', warn:'#8a1200', '':'#111'} : {n:'#d4128a', h:'#1f33d6', f:'#d4128a', x:'#d4128a', l:'#c25e00', warn:'#8a1200', '':'#111'};
+  const BG = cl ? {n:'#dff2d3', h:'#2b45e0', l:'#ffd9b3', f:'#ececec', warn:'#ffb3a8'} : {warn:'#ffb3a8'};
+  cell(0, 0, W, wkLabel(k), '#ffe94d', '#d4128a');
+  let x = 0; [cl ? 'Nombre' : 'NOMBRES', ...[0,1,2,3,4].map(i => dayHead(k, i, cl))].forEach((t, i) => { cell(x, rh, cw[i], t, '#f2f2f2', '#111', i === 0); x += cw[i]; });
+  grid.forEach(([n, cs, ex], r) => { let x2 = 0, y = rh*(r+2); cell(x2, y, cw[0], n, ex ? (cl ? '#f4f4f4' : '#e6b3cf') : null, '#111', true); x2 += cw[0];
+    cs.forEach((c, d) => { cell(x2, y, cw[d+1], clT(c, cl), ex ? (cl ? '#f4f4f4' : '#e6b3cf') : BG[c.c] || null, COL[c.c]); x2 += cw[d+1]; }); });
+  x = 0; const y = rh*(grid.length+2); cell(x, y, cw[0], cl ? 'Total' : 'PRESENCIAL', cl ? '#fff' : '#c6e2b5', '#111', true); x += cw[0];
+  foot.forEach((c, d) => { cell(x, y, cw[d+1], footT(c, cl), c.c === 'warn' ? BG.warn : (cl ? '#fff' : '#c6e2b5'), COL[c.c]); x += cw[d+1]; });
+  if (mtxt) { g.fillStyle = '#1f33d6'; g.font = 'bold 13px Arial'; g.textAlign = 'left'; g.fillText(mtxt, 6, H - rh/2); }
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  dl('homes ' + wkLabel(k).replace(/\//g, '-').replace(/ /g, '') + '.png', blob);
+}
+function loadXLSX(){ return window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function saveXLS(k){
+  try { await loadXLSX(); } catch (e) { toast('No se pudo cargar el generador de Excel.'); return; }
+  const {grid, foot} = exportGrid(k), X = window.XLSX;
+  const b = {style:'thin', color:{rgb:'9A9A9A'}}, bd = {top:b, bottom:b, left:b, right:b};
+  const st = (col, bg, left) => ({font:{bold:true, name:'Arial', sz:10, color:{rgb:col}}, alignment:{horizontal:left ? 'left' : 'center'}, border:bd, ...(bg ? {fill:{fgColor:{rgb:bg}}} : {})});
+  const COL = {n:'D4128A', h:'1F33D6', f:'D4128A', x:'D4128A', l:'C25E00', warn:'8A1200', '':'111111'};
+  const aoa = [[{v:wkLabel(k), s:st('D4128A','FFE94D')}, ...Array(5).fill({v:'', s:st('D4128A','FFE94D')})], ['NOMBRES', ...DAYS].map((t, i) => ({v:t, s:st('111111','F2F2F2', i === 0)}))];
+  grid.forEach(([n, cs, ex]) => aoa.push([{v:n, s:st('111111', ex ? 'E6B3CF' : null, true)}, ...cs.map(c => ({v:c.c === 'n' ? Number(c.t) : c.t, t:c.c === 'n' ? 'n' : 's', s:st(COL[c.c], ex ? 'E6B3CF' : null)}))]));
+  aoa.push([{v:'PRESENCIAL', s:st('111111','C6E2B5', true)}, ...foot.map(c => ({v:c.c === 'f' ? c.t : Number(c.t), t:c.c === 'f' ? 's' : 'n', s:st(COL[c.c],'C6E2B5')}))]);
+  if (meetTxt(k)) aoa.push([{v:meetTxt(k), s:{font:{bold:true, name:'Arial', sz:10, color:{rgb:'1F33D6'}}}}]);
+  const ws = X.utils.aoa_to_sheet(aoa); ws['!merges'] = [{s:{r:0, c:0}, e:{r:0, c:5}}]; ws['!cols'] = [{wch:16}, ...Array(5).fill({wch:13})];
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Homes');
+  const out = X.write(wb, {bookType:'xlsx', type:'array'});
+  dl('homes ' + wkLabel(k).replace(/\//g, '-').replace(/ /g, '') + '.xlsx', new Blob([out]));
+}
+async function dl(name, data){
+  if (STANDALONE) { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return toast('Listo: ' + name); }
+  if (!downloads) { toast('Las descargas no están disponibles en esta vista.'); return; }
+  try { await downloads.save({filename:name, data}); toast('Listo: ' + name); }
+  catch (e) { if (e && e.code !== 'declined') toast('No se pudo descargar (' + (e.code || 'error') + ').'); }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,td.ed'); if (!t) return;
+  const ds = t.dataset;
+  if (ds.tab) { ui.tab = ds.tab; return render(); }
+  if (ds.role) { ui.role = ds.role; return render(); }
+  if (ds.view) { ui.view = ds.view; return render(); }
+  if (t.id === 'saveAll') { if (await persist()) toast('Cambios guardados.'); return; }
+  if (t.id === 'prev' || t.id === 'next') { ui.week = iso(addD(pd(ui.week), t.id === 'prev' ? -7 : 7)); return render(); }
+  if (t.id === 'today') { ui.week = iso(monday(new Date())); return render(); }
+  if (t.id === 'gen') { const w = S.weeks[ui.week]; if (w && !(await ask(w.saved ? 'Esta semana ya está en el historial. ¿Regenerarla igual? Se pierden los cambios manuales.' : '¿Regenerar la semana? Se pierden los cambios manuales.'))) return; S.weeks[ui.week] = generate(ui.week); mark('Generó la semana ' + wkLabel(ui.week)); render(); return toast('Homes generados. Revisalos y guardá en historial.'); }
+  if (t.id === 'genm') { const m0 = pd(ui.week), mo = iso(m0).slice(0,7), first = new Date(m0.getFullYear(), m0.getMonth(), 1); let k = iso(monday(first)), n = 0; while (k.slice(0,7) <= mo || iso(addD(pd(k), 4)).slice(0,7) === mo) { if (pd(k) > new Date(m0.getFullYear(), m0.getMonth() + 1, 0)) break; if (!S.weeks[k] && !done(k)) { S.weeks[k] = generate(k); n++; } k = iso(addD(pd(k), 7)); } if (n) mark('Generó ' + n + ' semanas de ' + mo.slice(5) + '/' + mo.slice(0,4)); render(); return toast(n ? 'Se generaron ' + n + ' semanas. Las que ya existían no se tocaron.' : 'Todas las semanas del mes ya estaban armadas.'); }
+  if (t.id === 'keep') { const w = S.weeks[ui.week]; w.saved = true; const n = new Date(); w.savedAt = iso(n) + 'T' + String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0'); mark('Guardó en historial la semana ' + wkLabel(ui.week)); render(); if (await persist()) toast('Semana guardada en el historial.'); return; }
+  if (t.id === 'copy') { const pk = iso(addD(pd(ui.week), -7)), pw = S.weeks[pk]; if (!pw) return toast('No hay planilla de la semana anterior.'); if (S.weeks[ui.week] && !(await ask('¿Reemplazar esta semana por una copia de la anterior?'))) return; const mt = meetOf(ui.week); S.weeks[ui.week] = {saved:false, hol:holOf(ui.week), meet:mt, rows: pw.rows.map(([n, s]) => [n, s.replace(/L/g, 'P').split('').map((v, d) => mt[d] && v === 'H' ? 'P' : v).join('')])}; mark('Copió la semana anterior en ' + wkLabel(ui.week)); render(); return toast('Copiada. Las licencias no se copian.'); }
+  if (t.id === 'png') return savePNG(ui.week);
+  if (t.id === 'rxls') return sumXLS();
+  if (t.id === 'xls') return saveXLS(ui.week);
+  if (ds.open) { ui.week = ds.open; ui.tab = 'semana'; return render(); }
+  if (t.matches('td.ed')) { const w = S.weeks[ui.week], r = +ds.r, d = +ds.d, a = w.rows[r][1].split(''); const old = a[d]; a[d] = {P:'H', H:'L', L:'X', X:'P'}[a[d]]; w.rows[r][1] = a.join(''); mark(w.rows[r][0] + ', ' + DSH[d].toLowerCase() + ' ' + ddmm(addD(pd(ui.week), d)) + ': ' + LBL[old] + ' → ' + LBL[a[d]]); render(); const c = document.querySelector('td[data-r="' + r + '"][data-d="' + d + '"]'); if (c) c.focus(); return; }
+  if (ds.up) { const i = +ds.up; if (i > 0) { [S.people[i-1], S.people[i]] = [S.people[i], S.people[i-1]]; mark('Cambió el orden del equipo'); render(); } return; }
+  if (ds.del) { const p = S.people[+ds.del]; if (await ask('¿Quitar a ' + p.name + ' del equipo? Las semanas guardadas no cambian.')) { S.people.splice(+ds.del, 1); mark('Quitó a ' + p.name + ' del equipo'); render(); } return; }
+  if (ds.mdel) { S.meetings = S.meetings.filter(x => x.d !== ds.mdel); mark('Quitó la reunión general del ' + ddmm(pd(ds.mdel))); render(); return; }
+  if (ds.rok || ds.rno) { const q = S.reqs.find(x => x.id === (ds.rok || ds.rno)); q.st = ds.rok ? 'ok' : 'no'; if (ds.rok) applyReq(q); mark((ds.rok ? 'Aprobó' : 'Rechazó') + ' el pedido de ' + q.who + ' (home al ' + ddmm(pd(q.to)) + ')'); render(); return toast(ds.rok ? (q.applied ? 'Aprobado y aplicado en la planilla.' : 'Aprobado. Se aplica cuando se arme esa semana.') : 'Pedido rechazado.'); }
+  if (ds.hdel) { S.holidays = S.holidays.filter(h => h.d !== ds.hdel); mark('Quitó el feriado del ' + ddmm(pd(ds.hdel))); render(); return; }
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('td.ed')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('change', e => {
+  const t = e.target, ds = t.dataset;
+  if (ds.day !== undefined) { const d = +ds.day; S.settings.days = t.checked ? [...new Set([...S.settings.days, d])].sort() : S.settings.days.filter(x => x !== d); }
+  else if (t.id === 'pw') S.settings.perWeek = +t.value;
+  else if (t.id === 'cap') S.settings.cap = Math.max(0, +t.value || 0);
+  else if (t.id === 'seats') S.settings.seats = Math.max(0, +t.value || 0);
+  else if (t.id === 'minp') S.settings.minPres = Math.max(0, +t.value || 0);
+  else if (t.id === 'mon') { ui.month = t.value; return render(); }
+  else if (ds.mode !== undefined) { const p = S.people[+ds.mode]; p.mode = t.value; if (p.mode === 'fixed' && !p.fixed) p.fixed = [S.settings.days[0] || 0]; }
+  else if (ds.fx !== undefined) { const p = S.people[+ds.fx], d = +ds.d; p.fixed = t.checked ? [...new Set([...(p.fixed || []), d])] : (p.fixed || []).filter(x => x !== d); }
+  else if (ds.adm !== undefined) { const p = S.people[+ds.adm]; if (t.checked && S.people.filter(q => q.admin).length >= 2) { t.checked = false; return toast('Ya hay dos supervisoras. Desmarcá una primero.'); } p.admin = t.checked; }
+  else if (t.id === 'who') { ui.who = t.value; return render(); }
+  else return;
+  mark('Cambió la configuración del equipo'); render();
+});
+document.addEventListener('input', e => { if (e.target.id === 'me') { ui.me = e.target.value; const pos = e.target.selectionStart; render(); const m = $('#me'); m.focus(); m.setSelectionRange(pos, pos); } });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'addP') { const n = $('#np').value.trim(); if (!n) return; S.people.push({id:'p' + Date.now(), name:n, mode:'rot'}); mark('Agregó a ' + n + ' al equipo'); render(); $('#np').focus(); }
+  if (e.target.id === 'addH') { const d = $('#hd').value; if (!d) return; S.holidays = S.holidays.filter(h => h.d !== d); S.holidays.push({d, n:$('#hn').value.trim()}); mark('Agregó el feriado del ' + ddmm(pd(d))); render(); }
+  if (e.target.id === 'addM') { const d = $('#md').value; if (!d) return; S.meetings = S.meetings.filter(x => x.d !== d); S.meetings.push({d, n:$('#mn').value.trim()}); mark('Agregó una reunión general el ' + ddmm(pd(d))); render(); toast('Reunión cargada. Si la semana ya estaba armada, regenerala o pasá los homes de ese día a presencial.'); }
+  if (e.target.id === 'addR') { const q = {id:'r' + Date.now(), who:$('#rw').value, from:$('#rf').value, to:$('#rt').value, why:$('#rm').value.trim(), st:'pend', at:stamp()}; if (!q.to) return; S.reqs.push(q); mark('Anotó un pedido de ' + q.who); render(); }
+});
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+render();
+if (window.claude && claude.use) {
+  claude.use('artifact').then(a => { artifact = a; }).catch(() => {});
+  claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
