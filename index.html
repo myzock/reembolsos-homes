@@ -111,11 +111,12 @@ const HEAD = document.head.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, '');
 const STANDALONE = !(window.claude && window.claude.use);
 let S = JSON.parse(document.getElementById('data').textContent);
 let SERVER = false, token = '';
-const norm = () => { S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || []; };
+const norm = () => { S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || []; S.people.forEach(p => { if (p.mode === 'fixed') { p.mode = 'rot'; if (p.homes == null) p.homes = Math.max(1, (p.fixed || []).length); } }); };
+const homesOf = p => p.homes == null ? S.settings.perWeek : p.homes;
 S.meetings = S.meetings || []; S.reqs = S.reqs || []; S.log = S.log || [];
 const DAYS = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES'];
 const DSH = ['Lun','Mar','Mié','Jue','Vie'];
-const MODES = {rot:'Rotativo',fixed:'Home fijo',full:'Home 100% (solo viene a reuniones)',office:'Siempre presencial',none:'No aplica (-)'};
+const MODES = {rot:'Con homes',full:'Home 100% (solo viene a reuniones)',office:'Siempre presencial',none:'No aplica (-)'};
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let ui = {tab:'semana', role:'sup', week:null, me:'', view:'clara'};
@@ -175,18 +176,19 @@ function generate(k){
     const c = ['P','P','P','P','P'];
     if (keep[p.name]) keep[p.name].split('').forEach((v, d) => { if (v === 'L') c[d] = 'L'; });
     if (p.mode === 'full') c.forEach((v, d) => { if (v === 'P' && !meet[d]) c[d] = 'H'; });
-    if (p.mode === 'fixed') (p.fixed || []).forEach(d => { if (!hol[d] && !meet[d] && c[d] === 'P') { c[d] = 'H'; load[d]++; } });
+    if (p.mode === 'rot' || p.mode === 'fixed') (p.fixed || []).forEach(d => { if (!hol[d] && !meet[d] && c[d] === 'P') { c[d] = 'H'; load[d]++; } });
     c.forEach((v, d) => { if (v !== 'L') active[d]++; });
     return [p.name, c, p];
   });
   const lim = [0,1,2,3,4].map(d => Math.min(st.cap > 0 ? st.cap : 1e9, st.minPres > 0 ? active[d] - st.minPres : 1e9));
-  let rot = rows.filter(r => r[2] && r[2].mode === 'rot');
+  let rot = rows.filter(r => r[2] && (r[2].mode === 'rot' || r[2].mode === 'fixed'));
   if (rot.length) { const o = ((wn % rot.length) + rot.length) % rot.length; rot = rot.slice(o).concat(rot.slice(0, o)); }
-  const tot = rot.length * st.perWeek + load.reduce((a, b) => a + b, 0);
+  const tot = rot.reduce((a, r) => a + Math.max(0, homesOf(r[2]) - r[1].filter(v => v === 'H').length), 0) + load.reduce((a, b) => a + b, 0);
   const tgt = Math.ceil(tot / Math.max(1, avail.length));
-  rot.forEach(([n, c]) => {
+  rot.forEach(([n, c, p]) => {
     const pa = (past[n] || [0,0,0,0,0]).slice(), ls = last[n] || [];
-    for (let j = 0; j < st.perWeek; j++) {
+    const need = homesOf(p) - c.filter(v => v === 'H').length;
+    for (let j = 0; j < need; j++) {
       let cs = avail.filter(d => c[d] === 'P' && load[d] < lim[d]);
       if (!cs.length) break;
       const under = cs.filter(d => load[d] < tgt); if (under.length) cs = under;
@@ -301,13 +303,13 @@ function vEquipo(){
   const admins = S.people.filter(p => p.admin).map(p => esc(p.name)).join(', ') || 'nadie';
   let h = '<div class="grid" style="margin-bottom:18px"><div class="card"><h2>Reglas de rotación</h2><div class="days">Días con home posible:<br>' +
     DSH.map((d, i) => '<label><input type="checkbox" data-day="' + i + '"' + (st.days.includes(i) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</div>' +
-    '<div class="row"><label>Homes por persona por semana <select id="pw"' + dis + '>' + [1,2,3].map(n => '<option' + (st.perWeek === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
+    '<div class="row"><label>Homes por semana (valor por defecto) <select id="pw"' + dis + '>' + [1,2,3].map(n => '<option' + (st.perWeek === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
     '<div class="row" style="margin-top:8px"><label>Puestos en la oficina <input id="seats" type="number" min="0" style="width:90px" value="' + (st.seats || 0) + '"' + dis + '></label></div><p class="note" style="margin-top:0">Si se carga, el generador agrega los homes que hagan falta para que la gente presencial entre en la oficina, rotando quién se queda en casa.</p>' +
     '<div class="row" style="margin-top:8px"><label>Máximo de homes por día <input id="cap" type="number" min="0" style="width:90px" value="' + st.cap + '"' + dis + '></label></div><div class="row" style="margin-top:8px"><label>Mínimo de presenciales por día <input id="minp" type="number" min="0" style="width:90px" value="' + (st.minPres || 0) + '"' + dis + '></label></div><p class="note">0 = sin límite. El generador reparte los rotativos mirando el historial: a cada persona le toca el día de la semana que menos tuvo.</p></div>' +
     '<div class="card"><h2>Supervisoras</h2><p style="margin:0">Administran la app: ' + admins + '.</p><p class="note">Marcá la casilla "Supervisora" en la lista para dar acceso con PIN. Pueden ser hasta tres.</p></div></div>';
   h += '<h2>Colaboradores (' + S.people.length + ')</h2><ul class="lst">' + S.people.map((p, i) => '<li><span class="nm">' + esc(p.name) + '</span>' +
     '<select data-mode="' + i + '" aria-label="Tipo de home de ' + esc(p.name) + '"' + dis + '>' + Object.entries(MODES).map(([k, v]) => '<option value="' + k + '"' + (p.mode === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>' +
-    (p.mode === 'fixed' ? '<span class="days">' + DSH.map((d, j) => '<label><input type="checkbox" data-fx="' + i + '" data-d="' + j + '"' + ((p.fixed || []).includes(j) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</span>' : '') +
+    (p.mode === 'rot' ? '<label>Homes por semana <select data-hw="' + i + '"' + dis + '>' + [0,1,2,3,4,5].map(n => '<option' + (homesOf(p) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><span class="days" title="Días fijos">Fijos: ' + DSH.map((d, j) => '<label><input type="checkbox" data-fx="' + i + '" data-d="' + j + '"' + ((p.fixed || []).includes(j) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</span>' : '') +
     '<label class="days"><input type="checkbox" data-adm="' + i + '"' + (p.admin ? ' checked' : '') + dis + '>Supervisora</label>' +
     (sup ? '<button data-up="' + i + '" aria-label="Subir">↑</button><button data-del="' + i + '" aria-label="Quitar">Quitar</button>' : '') + '</li>').join('') + '</ul>';
   if (sup) h += '<form id="addP" class="row" style="margin-top:14px"><input id="np" placeholder="Nombre" aria-label="Nombre nuevo" required><button class="pri">Agregar persona</button></form>';
@@ -435,8 +437,9 @@ document.addEventListener('change', e => {
   else if (t.id === 'seats') S.settings.seats = Math.max(0, +t.value || 0);
   else if (t.id === 'minp') S.settings.minPres = Math.max(0, +t.value || 0);
   else if (t.id === 'mon') { ui.month = t.value; return render(); }
-  else if (ds.mode !== undefined) { const p = S.people[+ds.mode]; p.mode = t.value; if (p.mode === 'fixed' && !p.fixed) p.fixed = [S.settings.days[0] || 0]; }
-  else if (ds.fx !== undefined) { const p = S.people[+ds.fx], d = +ds.d; p.fixed = t.checked ? [...new Set([...(p.fixed || []), d])] : (p.fixed || []).filter(x => x !== d); }
+  else if (ds.mode !== undefined) { const p = S.people[+ds.mode]; p.mode = t.value; }
+  else if (ds.hw !== undefined) { const p = S.people[+ds.hw]; p.homes = +t.value; if ((p.fixed || []).length > p.homes) p.homes = p.fixed.length; }
+  else if (ds.fx !== undefined) { const p = S.people[+ds.fx], d = +ds.d; p.fixed = t.checked ? [...new Set([...(p.fixed || []), d])] : (p.fixed || []).filter(x => x !== d); if (p.fixed.length > homesOf(p)) p.homes = p.fixed.length; }
   else if (ds.adm !== undefined) { const p = S.people[+ds.adm]; if (t.checked && S.people.filter(q => q.admin).length >= 3) { t.checked = false; return toast('Ya hay tres personas con acceso. Desmarcá una primero.'); } p.admin = t.checked; }
   else if (t.id === 'who') { ui.who = t.value; return render(); }
   else return;
