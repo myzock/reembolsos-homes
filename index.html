@@ -298,7 +298,7 @@ async function sumXLS(){
 
 function vEquipo(){
   const sup = isSup(), st = S.settings, dis = sup ? '' : ' disabled';
-  const admins = S.people.filter(p => p.admin).map(p => esc(p.name)).join(' y ') || 'nadie';
+  const admins = S.people.filter(p => p.admin).map(p => esc(p.name)).join(', ') || 'nadie';
   let h = '<div class="grid" style="margin-bottom:18px"><div class="card"><h2>Reglas de rotación</h2><div class="days">Días con home posible:<br>' +
     DSH.map((d, i) => '<label><input type="checkbox" data-day="' + i + '"' + (st.days.includes(i) ? ' checked' : '') + dis + '>' + d + '</label>').join('') + '</div>' +
     '<div class="row"><label>Homes por persona por semana <select id="pw"' + dis + '>' + [1,2,3].map(n => '<option' + (st.perWeek === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
